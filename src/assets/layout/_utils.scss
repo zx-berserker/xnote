@@ -1,0 +1,40 @@
+/* Utils */
+.clearfix:after {
+    content: ' ';
+    display: block;
+    clear: both;
+}
+
+.card {
+  @apply flex flex-col;
+  background: var(--surface-card);
+  margin-bottom: 2rem;
+  border-radius: var(--content-border-radius);
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+
+    .header {
+      @apply px-[2rem] pt-[2rem] flex flex-row pb-4 items-center w-full;
+      background: var(--surface-card);
+      border-radius: var(--content-border-radius);
+
+      .title {
+        @apply font-semibold text-2xl mr-2;
+      }
+    }
+
+    .body {
+      @apply px-[2rem] pb-[2rem] h-full;
+      border-radius: var(--content-border-radius);
+    }
+}
+
+.p-toast {
+    &.p-toast-top-right,
+    &.p-toast-top-left,
+    &.p-toast-top-center {
+        top: 100px;
+    }
+}

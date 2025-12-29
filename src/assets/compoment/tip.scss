@@ -1,0 +1,105 @@
+@tailwind utilities;
+
+
+.tip-alert {
+
+  .message {
+    @apply mb-2 p-2 flex flex-row w-full;
+
+    border-radius: var(--p-message-border-radius);
+    outline-width: var(--p-message-border-width);
+    outline-style: solid;
+
+    .title {
+      @apply mr-1 flex items-center;
+      font-size: var(--p-message-text-sm-font-size);
+      font-weight: var(--p-message-text-font-weight);
+      color: var(--text-color);
+    }
+
+
+    .detail {
+      @apply ml-1 italic flex items-center ;
+      font-size: var(--p-message-text-sm-font-size);
+      font-weight: var(--p-message-text-font-weight);
+    }
+
+  }
+
+
+
+  .box {
+    @apply mb-2 p-2 flex flex-row ;
+    border-radius: var(--p-message-border-radius);
+    outline-width: var(--p-message-border-width);
+    outline-style: solid;
+    width: 100%;
+    min-width: 15rem;
+
+    .box-tag {
+      @apply flex! text-center! items-center! justify-center!;
+      width: 7rem;
+    }
+
+    .box-content {
+      @apply ml-2 flex flex-col ;
+      width: 100%
+
+    }
+
+    .box-text {
+      @apply  flex flex-row mb-1;
+
+
+
+      .title {
+        @apply mr-1 flex items-center font-bold text-sm;
+        font-weight: var(--p-message-text-font-weight);
+        color: var(--text-color);
+      }
+
+      .target-detail {
+        @apply flex items-center text-sm;
+        font-weight: var(--p-message-text-font-weight);
+        color: var(--color-red-600);
+      }
+
+      .detail {
+        @apply italic flex items-center text-sm;
+        font-weight: var(--p-message-text-font-weight);
+        color: var(--text-color);
+      }
+
+    }
+
+
+  }
+
+  @each $type in info, error, warn, secondary, success {
+    .#{$type} {
+      background: var(--p-message-#{$type}-background);
+      outline-color: var(--p-message-#{$type}-border-color);
+      color: var(--p-message-#{$type}-color);
+      box-shadow: var(--p-message-#{$type}-shadow);
+      // border-color: var(--p-message-#{$type}-color);
+
+      .tag {
+        $tag-type: if(#{$type} == error, danger , #{$type});
+        background: var(--p-tag-#{$tag-type}-background);
+        color: var(--p-tag-#{$tag-type}-color);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--p-tag-font-size);
+        font-weight: var(--p-tag-font-weight);
+        padding: var(--p-tag-padding);
+        border-radius: var(--p-tag-border-radius);
+        gap: var(--p-tag-gap);
+      }
+
+    }
+  }
+
+}
+
+

@@ -1,0 +1,125 @@
+
+import { TipType } from '@/lib/util.data.tip';
+
+
+// type: TradingDataType,
+// code: string,
+// name: string,
+// id: number,
+export const testTradingDataList = [
+  {
+    type: 1,
+    code: "300059",
+    name: "东方财富",
+    id: 5113,
+    exchange: "0",
+
+  },
+  {
+    type: 2,
+    code: "000001",
+    name: "上证综合指数",
+    id: 8580,
+    exchange: "1",
+  },
+  {
+    type: 1,
+    code: "601688",
+    name: "华泰证券",
+    id: 2351,
+    exchange: "1",
+  }
+
+]
+
+  // tipId: string,
+  // type: TipType,
+  // tradingDataId ,
+  // tradingDataName,
+  // detail: string,
+  // active: boolean,
+  // startTime:string,
+  // target: number,
+export const testTipList = [
+  {
+    tipId: "0",
+      type: TipType.PriceUpTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test price up",
+      active: true,
+      startTime:"2025-10-09",
+      target: 25.24,
+  },
+  {
+    tipId: "0-1",
+      type: TipType.PriceUpTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test price up -1",
+      active: true,
+      startTime:"2025-10-09",
+      target: 25.2,
+  },
+  {
+    tipId: "1",
+      type: TipType.PriceDownTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test price dowm",
+      active: true,
+      startTime:"2025-10-09",
+      target: 25.24,
+  },
+  {
+    tipId: "1-1",
+      type: TipType.PriceDownTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test price dowm -1",
+      active: true,
+      startTime:"2025-10-09",
+      target: 25.01,
+  },
+  {
+    tipId: "2",
+      type: TipType.VolumeTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test volume",
+      active: true,
+      startTime:"2025-10-09",
+      target: 3000,
+  },
+  {
+    tipId: "3",
+      type: TipType.TurnTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test turn",
+      active: true,
+      startTime:"2025-10-09",
+      target: 5,
+  },
+  {
+    tipId: "4",
+      type: TipType.TimeTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test time 2025-10-16",
+      active: true,
+      startTime:"2025-10-09",
+      target: 1760544000000,
+  },
+  {
+    tipId: "4-1",
+      type: TipType.TimeTip,
+      tradingDataId: testTradingDataList[0]!.id,
+      tradingDataName: testTradingDataList[0]!.name,
+      detail: "test time 2025-10-13",
+      active: true,
+      startTime:"2025-10-09",
+      target: 1760284800000,
+  },
+]
+

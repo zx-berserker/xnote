@@ -7,29 +7,29 @@ import  dayjs  from "dayjs";
 import { ConditionVariable } from "@/lib/util.lib";
 import { testMode, tradingTableChartUpdateTime } from "@/stores/config";
 import { removeTab, type ITradingTableData } from "./table";
-import { g_tipMap, TipType, Tip} from "@/lib/util.data.tip";
+import { g_tipMap, TipType, Tip, tipTypeList} from "@/lib/util.data.tip";
 import { tipElement } from "../utils/tip.alert";
 import TipDrawer from "../drawer/TipDrawer.vue";
-
-import DataTable from "primevue/datatable";
-import Column from "primevue/column";
-import Button from "primevue/button";
-import Tag from "primevue/tag";
-
-import ToggleSwitch from "primevue/toggleswitch";
 import TipAlert from "../utils/TipAlert.vue";
 import ConfirmPopup from "primevue/confirmpopup";
 import { useConfirm } from 'primevue/useconfirm';
 import { Favor, Hold } from "@/lib/util.data.favor.hold";
+import { useTipDrawerCurrentTipStore } from "@/stores/component";
+import { FilterMatchMode, FilterOperator } from '@primevue/core/api';
+import TipTag from "../utils/TipTag.vue";
 
+
+const tableData = defineProps<{data:ITradingTableData}>();
 const g_tipDrawerDisplay = ref(false);
 const tradingTableRefresh = ref(0);
 const tipConfirmPopup = useConfirm();
 const dateNow = dayjs().format("YYYY-MM-DD");
+const tipDrawerName = "tipDrawer_" + tableData.data.tradingKey;
+const currentTipStore = useTipDrawerCurrentTipStore();
 
 let currentTip:Tip;
 
-const tableData = defineProps<{data:ITradingTableData}>();
+
 let trading:Trading;
 // const trading = ref()
 const chartPriceLineMap = new Map<string, any>();
@@ -59,7 +59,17 @@ const isInFavorMap = computed(() => g_favorMap.has(tableData.data.tradingKey));
 const isInHoldMap = computed(() => g_holdMap.has(tableData.data.tradingKey));
 
 // const tipMap = computed(() => trading.tipMap );
-
+const tipFilters = ref();
+const clearTipFilters = () => {
+    initTipFilters();
+}
+const initTipFilters= () => {
+    tipFilters.value = {
+        global: { value: "", matchMode: FilterMatchMode.CONTAINS },
+        type: { operator: FilterOperator.OR, constraints: [{ value: null, matchMode: FilterMatchMode.EQUALS }] },
+    };
+}
+initTipFilters();
 
 const tradingViewContainer = ref();
 const sizeSwitchValue = ref(false);
@@ -232,6 +242,7 @@ onUnmounted(() => {
 function tipUpdate(tipId:string) {
 
   currentTip = trading.tipMap.value.get(tipId)!;
+  currentTipStore.setCurrent(currentTip);
   g_tipDrawerDisplay.value = true;
   if(testMode) {
     console.log("tipUpdate(): " + tipId)
@@ -269,15 +280,11 @@ function tipDelete(event:any, tipId:string) {
 
 }
 
-function drawerGetCurentTip():Tip {
-  return currentTip;
-}
 
 
 function addTip() {
   const tipId = "" + dayjs().valueOf();
   const startTime = dateNow;
-  console.log(tipId);
   currentTip = new Tip({
     tipId,
     startTime,
@@ -288,7 +295,8 @@ function addTip() {
     active: true,
     target: 0,
   }, false);
-  g_tipDrawerDisplay.value = true
+  currentTipStore.setCurrent(currentTip);
+  g_tipDrawerDisplay.value = true;
 }
 
 
@@ -362,7 +370,7 @@ function holdButtonOnClock() {
 
       <div class="col-span-12">
         <div class="card">
-          <div class="header justify-between gap-4">
+          <div class="card-header justify-between gap-4">
             <i class="pi pi-chart-line mr-2" style="font-size: 1.7rem;"></i>
             <div class="flex flex-row gap-4 items-center">
               <div class="flex flex-row gap-4">
@@ -377,7 +385,7 @@ function holdButtonOnClock() {
             </div>
           </div>
 
-          <div class="body">
+          <div class="card-body">
             <div ref="tradingViewContainer" :class="sizeSwitchValue ? 'trading-view-container-max' : 'trading-view-container'"></div>
           </div>
         </div>
@@ -386,18 +394,18 @@ function holdButtonOnClock() {
 
 
       <div class="card mb-0! col-span-12 xl:col-span-4">
-        <div class="header">
+        <div class="card-header">
           <div class="title">????Note?????</div>
         </div>
-        <div class="body"></div>
+        <div class="card-body"></div>
       </div>
 
       <div class="card mb-0! card-tip-alert col-span-12 xl:col-span-3" :key="tradingTableRefresh">
-        <div class="header">
+        <div class="card-header">
           <i class="pi pi-bell mr-2" style="font-size: 1.2rem; color: var(--p-red-500);"></i>
           <div class="title" style="color: #ff0000;">Alert :</div>
         </div>
-        <div class="body">
+        <div class="card-body">
           <div class="alert-panel" v-for="tip in trading.tipMap.value.values()" :index="tip.tipId"
           v-show="tip.isAlert.value" :key="tip.tipId">
             <tip-alert :tip="tip" type="box"></tip-alert>
@@ -406,18 +414,30 @@ function holdButtonOnClock() {
       </div>
 
       <div class="card mb-0!  min-h-[30rem] col-span-12 xl:col-span-5" :key="tradingTableRefresh">
-        <div class="header justify-between">
+        <div class="card-header justify-between">
           <div class="flex flex-row items-center">
             <i class="pi pi-eye mr-2" style="font-size: 1.2rem"></i>
             <div class="title">Tips :</div>
+            <Button class="mr-2" type="button" icon="pi pi-filter-slash" label="Clear" size="small" variant="outlined" @click="clearTipFilters" />
+            <InputText v-model="tipFilters['global'].value" placeholder="Keyword Search" />
           </div>
           <Button severity="danger" icon="pi pi-plus" @click="addTip"/>
         </div>
-        <div class="body">
-          <DataTable :value="tradingTipList"  scrollable scrollHeight="30rem" table-style="min-width:30rem">
-            <Column  field="type" header="Type" column-key="tipId">
+        <div class="card-body">
+          <DataTable :value="tradingTipList"  scrollable scrollHeight="30rem" table-style="min-width:30rem" v-model:filters="tipFilters" filterDisplay="menu" stripedRows :globalFilterFields="['detail', 'target_str']">
+            <Column  field="type" header="Type" column-key="tipId" sortable :showFilterMatchModes="false">
               <template #body="{ data }">
                 <Tag class="w-[6rem]!" :severity=" data.active.value ? tipElement[data.type as TipType].type : 'secondary'">{{tipElement[data.type as TipType]. title}}</Tag>
+              </template>
+              <template #filter="{ filterModel }">
+                <Select v-model="filterModel.value" :options="tipTypeList" placeholder="Select One" showClear>
+                  <template #value="slotProps">
+                    <tip-tag :tip-type="slotProps.value ? slotProps.value : TipType.Undefine "></tip-tag>
+                  </template>
+                  <template #option="slotProps">
+                    <tip-tag :tip-type="slotProps.option"></tip-tag>
+                  </template>
+                </Select>
               </template>
             </Column>
             <Column field="target_str" header="Target" column-key="tipId"/>
@@ -435,8 +455,8 @@ function holdButtonOnClock() {
             <Column header="Operations" column-key="tipId">
               <template #body="{ data }">
                 <ConfirmPopup group="tip-table"></ConfirmPopup>
-                <Button variant="text" severity="primary" size="small" @click="tipUpdate(data.tipId)" label="Update"/>
-                <Button variant="text" severity="primary" size="small" @click="tipDelete($event, data.tipId)" label="Delete"/>
+                <Button variant="text" severity="info" size="small" @click="tipUpdate(data.tipId)" icon="pi pi-pencil" label="Update"/>
+                <Button variant="text" severity="danger" size="small" @click="tipDelete($event, data.tipId)" icon="pi pi-trash" label="Delete"/>
               </template>
             </Column>
           </DataTable>
@@ -446,7 +466,7 @@ function holdButtonOnClock() {
 
 
     </div>
-    <tip-drawer v-model="g_tipDrawerDisplay" v-model:refresh="tradingTableRefresh" :drowerName="tableData.data.tradingKey" :getTip="drawerGetCurentTip"/>
+    <tip-drawer v-model="g_tipDrawerDisplay" v-model:refresh="tradingTableRefresh" :drawerName="tipDrawerName"/>
   </div>
 
 

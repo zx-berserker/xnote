@@ -13,7 +13,7 @@ export const menus = [
         icon: "pi pi-fw pi-home",
     },
     {
-        name: "TradingVeiw",
+        name: "TradingView",
         id: "2",
         url: "/trading-view",
         icon: "pi pi-fw pi-chart-pie",

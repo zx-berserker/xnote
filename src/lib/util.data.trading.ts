@@ -88,10 +88,11 @@ export function getTradingData(fn:GetTradingDataCallBack, id:number) {
 type GetQuoteCallBack = (data:Array<IQuote>) => void;
 
 export class Trading {
-  quoteSeries: Array<Array<IQuote>> = new Array<Array<IQuote>>();
+  quoteSeries: [][] = [];
+  // quoteSeries: Array<Array<IQuote>> = new Array<Array<IQuote>>();
   tradingData:TradingData;
   isWatch: boolean = false;
-  watchData: any = null;
+  watchData = ref();
   initCondition;
   isWatchDoing = false;
   dataCondition;
@@ -116,14 +117,16 @@ export class Trading {
     }
     return count;
   });
+  isTipWatch = computed(() =>this.tipCount.value > 0);
 
-
-  constructor(tradingKey:string, tradingData?:TradingData, isWatch?:boolean) {
+  constructor(tradingKey:string, tradingData?:TradingData) {
     this.initCondition = new ConditionVariable();
     this.dataCondition = new ConditionVariable();
     this.tradingKey = tradingKey;
     for (const key in QuoteType) {
-      this.quoteSeries.push(new Array<IQuote>());
+      // this.quoteSeries.push(new Array<IQuote>());
+      this.quoteSeries.push([]);
+      this.quoteSeries.push([]);
     }
     if(tradingData != undefined) {
       this.tradingData = tradingData;
@@ -139,13 +142,11 @@ export class Trading {
       }
     }
 
-    if(isWatch != undefined) {
-      this.isWatch = isWatch;
-    }
     const  initQuoteSeries = async () => {
       await this.initCondition.wait();
       for (const key in QuoteType) {
-        if (!isNaN(Number(key))) {
+
+        if (isNaN(Number(key))) {
           continue;
         }
         let apiData;
@@ -153,7 +154,7 @@ export class Trading {
           productId: this.tradingData.id,
           limit: quoteIndexLength,
         }
-        const type = Number(QuoteType[key]);
+        const type = Number(key);
         if (type  == QuoteType.Daily) {
           apiData  = api.getQuoteDailyList(param);
         }
@@ -165,7 +166,7 @@ export class Trading {
         }
         await apiData.then((res:any) => {
           const data = getDBApiResData(res)
-          this.tradingData[type] = data.reverse();
+          this.quoteSeries[type] = data.reverse();
 
         }).catch(err => {
           console.log("Trading.getQuote() api error: " + err);
@@ -176,6 +177,7 @@ export class Trading {
     initQuoteSeries();
     this.intervalID = setInterval(()=>{this.watch();}, tradingWatchTime);
   }
+
   init(tradingData:TradingData) {
     this.tradingData = tradingData;
     this.initCondition.set();
@@ -218,24 +220,21 @@ export class Trading {
     fn(this.quoteSeries[type]!);
   }
 
-
-
-
   async watch() {
-
-    if (this.isWatch && !this.isWatchDoing) {
+    if ((this.isTipWatch.value || this.isWatch) && !this.isWatchDoing) {
       this.isWatchDoing = true;
       await this.initCondition.wait();
       const code = this.tradingData.code;
       const exchange = this.tradingData.exchange;
       const apiData = api.getRealtimeQuote({code, exchange});
       apiData.then((res:any) => {
-        this.watchData = res.data;
+        this.watchData.value = res.data || this.quoteSeries[QuoteType.Daily].at(-1);
         for(const tip of this.tipMap.value.values()){
           tip.alert(res.data);
         }
         this.isWatchDoing = false;
       }).catch(err => {
+        this.watchData.value = this.quoteSeries[QuoteType.Daily].at(-1);
         console.log("Trading.watch() api error:" + err);
         this.isWatchDoing = false;
       });
@@ -254,7 +253,7 @@ export class Trading {
   }
 
   getWatchData() {
-    return this.watchData;
+    return this.watchData.value;
   }
 
   destructor() {

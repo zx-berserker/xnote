@@ -8,6 +8,7 @@ import { g_basisData, g_basisDataCount, g_currentUser, g_limitData, g_limitDataC
 import { defaultLocalDataQueryLimit } from '@/stores/config';
 
 
+
 const props = defineProps<{type:TypeString<'limit'|'basis'|'ratioUpDown'>|undefined}>()
 const display = defineModel<boolean>();
 
@@ -213,6 +214,27 @@ watch(display,(newVal, oldVal) => {
 });
 
 
+function basisQueryOnClick() {
+  const hs300ApiData = api.getRealtimeQuote({code:"000300", exchange:"1"});
+  const ifApiData = api.getRealtimeQuote({code:"IFM0", exchange:"220"});
+  hs300ApiData.then(res => {
+    if(res.data.close) {
+      hs300.value = res.data.close;
+    }
+
+  }).catch(err => {
+    console.log(err)
+  });
+  ifApiData.then(res => {
+    if(res.data.close) {
+      if300.value = res.data.close;
+    }
+
+  }).catch(err => {
+    console.log(err)
+  });
+}
+
 </script>
 
 
@@ -221,9 +243,9 @@ watch(display,(newVal, oldVal) => {
   <drawer-base v-model="display" drawer-name="homeViewDrawer" :confirm-accept="confirmAccept" :confirm-click="confirmClick">
     <template #header>
       <div class="desription">
-        <div v-if="props.type=='limit'" class="header">帐跌停</div>
-        <div v-if="props.type=='basis'" class="header">基差IF300</div>
-        <div v-if="props.type=='ratioUpDown'" class="header">涨跌比</div>
+        <div v-if="props.type=='limit'" class="desription-header">帐跌停</div>
+        <div v-if="props.type=='basis'" class="desription-header">基差IF300</div>
+        <div v-if="props.type=='ratioUpDown'" class="desription-header">涨跌比</div>
       </div>
     </template>
 
@@ -255,6 +277,15 @@ watch(display,(newVal, oldVal) => {
         </div>
 
         <div v-if="props.type=='basis'" class="desription-body">
+          <div class="row h-[3.2rem]">
+            <div class="item">
+              <div class="lable">Web Query</div>
+              <div class="value">
+                <Button icon="pi pi-arrow-circle-down" severity="info" @click="basisQueryOnClick"></Button>
+              </div>
+            </div>
+
+          </div>
           <div class="row h-[3.2rem]">
             <div class="item">
               <div class="lable">Time</div>

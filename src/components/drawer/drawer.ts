@@ -1,3 +1,4 @@
+import type { Tip } from "@/lib/util.data.tip";
 import type { TypeString } from "@/lib/util.lib";
 
 type callback = (param:string) => void;
@@ -11,4 +12,6 @@ export interface IDrawerPropos {
 }
 
 
-
+export interface ITipDrawerPropos {
+  drawerName: string,
+}

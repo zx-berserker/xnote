@@ -4,7 +4,7 @@ export class ConditionVariable {
   constructor() {
     this.promise = new Promise((reslove) => {
       this.condition = reslove;
-    })
+    });
   }
 
   wait() {
@@ -15,6 +15,34 @@ export class ConditionVariable {
     this.condition();
   }
 }
+
+
+export class MultiConditionVariable {
+  promise:any;
+  condition:any;
+  variableList: ConditionVariable[];
+  constructor(list: ConditionVariable[]) {
+    this.variableList = list;
+    this.promise = new Promise((reslove) => {
+      this.condition = reslove;
+    });
+    this.init();
+  }
+
+  wait() {
+    return this.promise;
+  }
+
+  async init() {
+    for(const item of this.variableList) {
+      await item.wait();
+    }
+    this.condition();
+  }
+}
+
+
+
 
 export declare type TypeString<T extends string> = (string & {}) | T;
 

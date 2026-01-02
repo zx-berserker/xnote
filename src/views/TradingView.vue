@@ -1,34 +1,48 @@
 <script lang="ts" setup name="TradingView">
-import { addTab, TableType } from '@/components/table/table';
+import { addTradingTable } from '@/components/table/table';
 import type { Favor, Hold } from '@/lib/util.data.favor.hold';
-import { getTradingData, Trading, type TradingData } from '@/lib/util.data.trading';
+import type { Trading } from '@/lib/util.data.trading';
 import { getTradingKey } from '@/lib/util.lib';
 import { testMode } from '@/stores/config';
-import { g_currentUser, g_favorMap, g_holdMap, g_indexTableName, g_tradingDataMap, g_tradingMap } from '@/stores/globle';
-import { computed } from 'vue';
+import { g_currentUser, g_favorMap, g_holdMap, g_indexTableName, g_tradingMap } from '@/stores/globle';
+import { ref, computed } from 'vue';
+import TradingListDataTable from '@/components/utils/TradingListDataTable.vue';
 
-g_indexTableName.value = "Trading";
+
+
+g_indexTableName.value = "TradingView";
+
 const favorList = computed(() => Array.from(g_favorMap.values()));
 const holdList = computed(() => Array.from(g_holdMap.values()));
+
+const holdTradingKeyList = computed(()=>{
+  const tradingKeyList: string[] = [];
+  for(const item of g_holdMap.values()) {
+    tradingKeyList.push(item.tradingKey);
+  }
+  return tradingKeyList;
+});
+
+const favorTradingKeyList = computed(()=>{
+  const tradingKeyList: string[] = [];
+  for(const item of g_favorMap.values()) {
+    tradingKeyList.push(item.tradingKey);
+  }
+  return tradingKeyList;
+});
+
+
+
+const tradingListDataClass = "30rem";
+
+
+
 function favorHoldButtonOnClock(favor:Favor|Hold) {
   favor.delete(g_currentUser.value);
 }
 
 function favorHoldOnclickAddTradingTable(data:Favor|Hold) {
-  getTradingData((tradingData: TradingData)=>{
-    const tradingKey = getTradingKey(tradingData.id);
-    if(!g_tradingMap.has(tradingKey)) {
-      const trading = new Trading(tradingKey, tradingData, false);
-      g_tradingMap.set(tradingKey, trading);
-    }
-    if(testMode) {
-      console.log("favorHoldOnclickAddTradingTable: ", tradingData.name)
-    }
-    addTab(tradingKey, tradingData.name, TableType.TradingTable, {
-      title: tradingData!.name,
-      tradingKey: tradingKey,
-    });
-  }, data.tradingDataId);
+  addTradingTable(data.tradingDataId);
 }
 
 function getTradingAlert(tradingDataId:number) {
@@ -40,20 +54,22 @@ function getTradingAlert(tradingDataId:number) {
   return undefined;
 }
 
+
+
 </script>
 
 
 <template>
 <div class="table-main">
-  <Fluid class="grid grid-cols-12 gap-8">
+  <div class="grid grid-cols-12 gap-8">
     <div class="col-span-12 xl:col-span-3">
       <div class="card h-[40rem]">
-        <div class="header">
+        <div class="card-header">
           <i class="pi pi-bookmark-fill mr-2" style="color: var(--p-red-500); font-size: 1.2rem"></i>
           <div class="title">Hold</div>
           <div class="title">({{holdList.length}})</div>
         </div>
-        <div class="body">
+        <div class="card-body">
           <Listbox :options="holdList" class="w-full" list-style="max-height:33rem">
             <template #option="slotProps">
               <div class="flex items-center justify-between w-full">
@@ -77,23 +93,24 @@ function getTradingAlert(tradingDataId:number) {
 
     <div class="col-span-12 xl:col-span-9">
       <div class="card h-[40rem]">
-        <div class="header">
+        <div class="card-header">
           <i class="pi pi-eye mr-2" style="font-size: 1.2rem"></i>
-          <div class="title">Hold Tips</div>
-
+          <div class="title">Hold Trading</div>
         </div>
-        <div class="body"></div>
+        <div class="card-body">
+          <trading-list-data-table v-model="holdTradingKeyList" table-key="HoldTrading" :height="tradingListDataClass"></trading-list-data-table>
+        </div>
       </div>
     </div>
 
     <div class="col-span-12 xl:col-span-3">
       <div class="card h-[40rem]">
-        <div class="header">
+        <div class="card-header">
           <i class="pi pi-star-fill mr-2" style="color: var(--p-orange-500); font-size: 1.2rem"></i>
           <div class="title">Favor</div>
           <div class="title">({{favorList.length}})</div>
         </div>
-        <div class="body">
+        <div class="card-body">
           <Listbox :options="favorList" class="w-full" list-style="max-height:33rem">
             <template #option="slotProps">
               <div class="flex items-center justify-between w-full">
@@ -116,18 +133,18 @@ function getTradingAlert(tradingDataId:number) {
     </div>
     <div class="col-span-12 xl:col-span-9">
       <div class="card h-[40rem]">
-        <div class="header">
+        <div class="card-header">
           <i class="pi pi-eye mr-2" style="font-size: 1.2rem"></i>
           <div class="title">Favor Tips</div>
         </div>
-        <div class="body">
-
+        <div class="card-body">
+          <trading-list-data-table v-model="favorTradingKeyList" table-key="favorTrading" :height="tradingListDataClass"></trading-list-data-table>
         </div>
       </div>
     </div>
 
 
-  </Fluid>
+  </div>
 </div>
 </template>
 

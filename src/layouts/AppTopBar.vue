@@ -9,7 +9,7 @@ import AppConfigurator from './AppConfigurator.vue';
 import {searchTradingData } from "@/lib/util.data.common";
 import { Trading, type TradingData } from "@/lib/util.data.trading";
 import { Favor, Hold } from "@/lib/util.data.favor.hold";
-import { addTab, TableType } from "@/components/table/table";
+import { addTab, addTradingTable, TableType } from "@/components/table/table";
 import { testMode } from "@/stores/config";
 import { getTradingKey } from "@/lib/util.lib";
 import { g_tipMap, g_tipAlertRefresh } from "@/lib/util.data.tip";
@@ -96,20 +96,8 @@ function onClickHold(tradingData:TradingData) {
 }
 
 
-function addTradingTable(tradingData:TradingData) {
-  const tradingKey = getTradingKey(tradingData.id);
-  if(!g_tradingDataMap.has(tradingKey)) {
-    g_tradingDataMap.set(tradingKey, tradingData);
-  }
-  if(!g_tradingMap.has(tradingKey)) {
-    const trading = new Trading(tradingKey, tradingData, false);
-    g_tradingMap.set(tradingKey, trading);
-  }
-  addTab(tradingKey,tradingData.name, TableType.TradingTable, {
-    title: tradingData.name,
-    tradingKey: tradingKey,
-  });
-
+function addTradingTableOnClick(tradingData:TradingData) {
+  addTradingTable(tradingData);
   searchVisible.value = false;
 }
 
@@ -184,7 +172,7 @@ function addTradingTable(tradingData:TradingData) {
           <Listbox :options="searchList" class="w-full max-h-[50rem]">
             <template #option="slotProps">
               <div class="flex items-center justify-between w-full">
-                <div class="flex flex-row w-full" @click="addTradingTable(slotProps.option)">
+                <div class="flex flex-row w-full" @click="addTradingTableOnClick(slotProps.option)">
                   <div class="text-xl font-semibold mr-2">{{ slotProps.option.code }}</div>
                   <div class="mr-4 text-xl">{{ slotProps.option.name }}</div>
                 </div>

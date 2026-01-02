@@ -1,5 +1,5 @@
 import { testMode } from '@/stores/config';
-import { xNoteGet, eastmoneyGet, xNotePut, xNoteDelete, xNotePost } from './http.config';
+import { xNoteGet, eastmoneyRealtimeQuoteGet, xNotePut, xNoteDelete, xNotePost } from './http.config';
 import type { EastmoneyQuery, TipQuery, ProductQuery, QuoteQuery, LocalQuery, FavorQuery, HoldQuery } from './type';
 
 
@@ -10,7 +10,7 @@ export default {
     getQuoteMonthlyList: (params:QuoteQuery) => xNoteGet('/api/v1/xquant/quote_monthly/list', params),
 
 
-    getRealtimeQuote: (params: EastmoneyQuery) => eastmoneyGet('/api/qt/stock/get', params),
+    getRealtimeQuote: (params: EastmoneyQuery) => eastmoneyRealtimeQuoteGet('/api/qt/stock/get', params),
 
 
     //TODO

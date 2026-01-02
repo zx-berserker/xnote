@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import { dataInit } from '@/lib/util.data.common';
 
-
+dataInit();
 
 </script>
 
@@ -10,10 +11,6 @@ import { RouterView } from 'vue-router'
         <RouterView />
   </component>
 </template>
-
-<!-- <template>
-  <RouterView />
-</template> -->
 
 <style></style>
 

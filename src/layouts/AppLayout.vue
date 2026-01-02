@@ -6,7 +6,7 @@ import { ref, computed, watch, onUnmounted } from 'vue';
 import { g_activeTableValue, g_indexTableName, g_tables } from "@/stores/globle";
 import { Table } from '@/components/table/table';
 import { useTablesStore } from '@/stores/table';
-import { dataInit } from '@/lib/util.data.common';
+
 
 import { useLayout } from './layout';
 import Tabs from 'primevue/tabs';
@@ -22,7 +22,7 @@ import Tag from 'primevue/tag';
 const { layoutConfig, layoutState, isSidebarActive} = useLayout();
 const outsideClickListener = ref(null);
 
-dataInit();
+
 
 const tables = Array<Table>();
 const tableStore = useTablesStore()

@@ -2,14 +2,17 @@ import { g_tradingDataMap, g_tradingMap,g_currentUser, g_limitData, g_localDataI
 import { Trading, type TradingData, getTradingData } from "./util.data.trading";
 import { g_tipMap, Tip } from "./util.data.tip";
 import api, { getDBApiResData } from "@/api/http.api";
-import { ConditionVariable } from "./util.lib";
+import { ConditionVariable, getTradingKey, MultiConditionVariable } from "./util.lib";
 import { defaultLocalDataQueryLimit, testMode } from "@/stores/config";
 import { testTipList, testTradingDataList } from "@/test/test.data";
 import type { LocalQuery } from "@/api/type";
 import { Favor, Hold, type IFavorHold } from "./util.data.favor.hold";
 
 const tipMapInitCondition = new ConditionVariable();
-
+const favorInitCondition = new ConditionVariable();
+const holdInitCondition = new ConditionVariable();
+const multiContidion = new MultiConditionVariable([tipMapInitCondition, favorInitCondition, holdInitCondition]);
+const favorHoldList:IFavorHold[] = [];
 
 
 export function dataInit() {
@@ -27,7 +30,7 @@ export function dataInit() {
 
 
 async function tradingMapInit() {
-  await tipMapInitCondition.wait();
+  await multiContidion.wait();
   for(const tip of g_tipMap.values()) {
     const loopCondition = new ConditionVariable()
     const tradingKey = tip.tradingKey;
@@ -36,14 +39,29 @@ async function tradingMapInit() {
     }
     else {
       getTradingData((data:TradingData)=>{
-        const trading = new Trading(tradingKey, data, true);
+        const trading = new Trading(tradingKey, data);
         g_tradingMap.set(tradingKey,trading);
         loopCondition.set()
       },tip.tradingDataId);
     }
-
     await loopCondition.wait();
   }
+  for(const item of favorHoldList) {
+    const loopCondition = new ConditionVariable()
+    const tradingKey = getTradingKey(item.tradingDataId);
+    if(g_tradingMap.has(tradingKey)){
+      loopCondition.set();
+    }
+    else {
+      getTradingData((data:TradingData)=>{
+        const trading = new Trading(tradingKey, data);
+        g_tradingMap.set(tradingKey,trading);
+        loopCondition.set()
+      },item.tradingDataId);
+    }
+    await loopCondition.wait();
+  }
+
 }
 
 function tipMapInit() {
@@ -159,6 +177,8 @@ function favorDataInit() {
       const favor = new Favor(item);
       g_favorMap.set(favor.tradingKey, favor);
     }
+    favorHoldList.push(...dataList);
+    favorInitCondition.set();
 
   }).catch(err => {
     console.log("favorDataInit() api error: " + err);
@@ -178,6 +198,8 @@ function holdDataInit() {
       const hold = new Hold(item);
       g_holdMap.set(hold.tradingKey, hold);
     }
+    favorHoldList.push(...dataList);
+    holdInitCondition.set();
 
   }).catch(err => {
     console.log("favorDataInit() api error: " + err);

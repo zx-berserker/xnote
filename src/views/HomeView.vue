@@ -145,9 +145,11 @@ function drawerButtonOnClick(type:TypeString<'limit'|'basis'|'ratioUpDown'>) {
   switch(type) {
     case 'basis':
       drawerType.value = 'basis';
+      drawerClass.value = 'h-[25rem]!';
       break;
     case 'limit':
       drawerType.value = 'limit';
+      drawerClass.value = 'h-[25rem]!';
       break;
     case 'ratioUpDown':
       drawerType.value = 'ratioUpDown';
@@ -163,27 +165,27 @@ function drawerButtonOnClick(type:TypeString<'limit'|'basis'|'ratioUpDown'>) {
 
 <template>
   <div class="table-main">
-    <Fluid class="grid grid-cols-12 gap-8">
+    <div class="grid grid-cols-12 gap-4">
       <div class="col-span-12 xl:col-span-6">
         <div class="card">
-          <div class="header">
+          <div class="card-header">
             <i class="pi pi-chart-bar mr-2" style="font-size: 1.2rem;"></i>
             <div class="title mr-4">帐跌停</div>
             <Button icon="pi pi-plus" severity="danger" size="small" @click="drawerButtonOnClick('limit')"></Button>
           </div>
-          <div class="body">
+          <div class="card-body">
             <Chart class="h-[20rem]" type="line" :data="chartLimitData" :options="lineOptions" ></Chart>
           </div>
         </div>
       </div>
       <div class="col-span-12 xl:col-span-6">
         <div class="card">
-          <div class="header">
+          <div class="card-header">
             <i class="pi pi-chart-bar mr-2" style="font-size: 1.2rem;"></i>
             <div class="title  mr-4">基差IF300</div>
             <Button icon="pi pi-plus" severity="danger" size="small" @click="drawerButtonOnClick('basis')"></Button>
           </div>
-          <div class="body">
+          <div class="card-body">
             <Chart class="h-[20rem]" type="line" :data="chartBasisData" :options="lineOptions" ></Chart>
           </div>
         </div>
@@ -191,18 +193,18 @@ function drawerButtonOnClick(type:TypeString<'limit'|'basis'|'ratioUpDown'>) {
 
       <div class="col-span-12">
         <div class="card">
-          <div class="header">
+          <div class="card-header">
             <i class="pi pi-chart-bar mr-2" style="font-size: 1.2rem;"></i>
             <div class="title mr-4">涨跌比</div>
             <Button icon="pi pi-plus" severity="danger" size="small" @click="drawerButtonOnClick('ratioUpDown')"></Button>
           </div>
-          <div class="body">
+          <div class="card-body">
             <Chart class="h-[45rem]" type="line" :data="chartRatioUpDownData" :options="lineOptions" ></Chart>
           </div>
         </div>
       </div>
 
-    </Fluid>
+    </div>
   </div>
   <home-view-drawer v-model="drawerDispaly" :type="drawerType" :class="drawerClass"></home-view-drawer>
 </template>

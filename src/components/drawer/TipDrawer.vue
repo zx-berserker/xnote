@@ -14,11 +14,14 @@ import DatePicker from 'primevue/datepicker';
 import ToggleSwitch from 'primevue/toggleswitch';
 import InputNumber from 'primevue/inputnumber';
 import InputText from 'primevue/inputtext';
+import { type ITipDrawerPropos } from './drawer';
+import { useTipDrawerCurrentTipStore } from '@/stores/component';
 
-const tipDrawerDisplay = defineModel<boolean>();
-const tradingTableRefresh = defineModel<number>("refresh");
+const currentTipStore = useTipDrawerCurrentTipStore();
+const tipDrawerDisplay = defineModel<boolean>({required:true});
+const refresh = defineModel<number>("refresh",{required: true});
 const drawerConfirm = useConfirm();
-const data = defineProps(["getTip" , "drowerName"]);
+const propos = defineProps<ITipDrawerPropos>();
 let is_new = true;
 let is_accept_close = false;
 
@@ -42,7 +45,7 @@ const handleClose = () => {
     header: 'Warning',
     icon: 'pi pi-info-circle',
     position: "center",
-    group: data.drowerName,
+    group: propos.drawerName,
 
     rejectProps: {
         label: 'Cancel',
@@ -75,7 +78,7 @@ function confirmClick() {
       header: 'Warning',
       icon: 'pi pi-info-circle',
       position: "center",
-      group: data.drowerName,
+      group: propos.drawerName,
       acceptProps: {
         label: 'OK',
       },
@@ -91,7 +94,7 @@ function confirmClick() {
     header: 'Warning',
     icon: 'pi pi-info-circle',
     position: "center",
-    group: data.drowerName,
+    group: propos.drawerName,
     rejectProps: {
         label: 'Cancel',
         severity: 'secondary',
@@ -147,7 +150,7 @@ function confirmClick() {
         );
 
       }
-      tradingTableRefresh.value! ++;
+      refresh.value! ++;
 
       drawerAcceptClose();
     },
@@ -168,8 +171,18 @@ const timeTipTarget = computed(()=>{
 })
 const type = ref<TipType>(TipType.Undefine);
 const tipId = ref("");
+const detailStartTime = ref("");
+const detailEndTime = ref("");
+const detailInfo = ref("");
+const detailPeriod = ref("");
+const periodOptions = ref(["", "Day", "Week", "Month", "Hourly", "Quarter"]);
+
 const addTipDetailComputed = computed(() => {
   let detail = ""
+  if(detailStartTime.value.length>0 && detailEndTime.value.length>0 && detailInfo.value.length>0 && detailPeriod.value.length>0){
+    detail = `[${detailStartTime.value}-${detailEndTime.value}] <${detailInfo.value}> (${detailPeriod.value})`;
+    return detail;
+  }
   if(type.value == TipType.PriceDownTip || type.value == TipType.PriceUpTip) {
     detail +=  "Target:" + target.value;
   }
@@ -185,8 +198,7 @@ const addTipDetail = ref("");
 watch(tipDrawerDisplay, (newValue) => {
   if(newValue && is_new) {
     is_new = false;
-
-    tip = data.getTip();
+    tip = currentTipStore.getCurrent();
     tipId.value = tip.tipId;
     type.value = tip.type;
     active.value = tip.active.value;
@@ -219,157 +231,182 @@ watch(addTipDetailComputed,(newValue)=> {
 
 
 <template>
-  <ConfirmDialog :group="data.drowerName"></ConfirmDialog>
-  <Drawer v-model:visible="tipDrawerDisplay" position="bottom" class="h-[25rem]!">
+  <ConfirmDialog :group="propos.drawerName"></ConfirmDialog>
+  <Drawer v-model:visible="tipDrawerDisplay" position="bottom" class="h-[30rem]!">
     <template #header>
       <div v-if="tip?.isStored == false" class="desription">
-        <div class="header">Tip Add</div>
+        <div class="desription-header">Tip Add</div>
       </div>
       <div v-else class="desription">
-        <div class="header">Tip Update</div>
+        <div class="desription-header">Tip Update</div>
       </div>
     </template>
     <template #default>
 
-      <div v-if="tip?.isStored == false" class="desription">
+      <!-- <div v-if="tip?.isStored == false" class="desription"> -->
+      <div class="desription">
         <div class="desription-body">
-          <div class="row h-[3.2rem]">
-            <div class="item">
-              <div class="lable">Tip ID</div>
-              <div class="value">{{tipId}}</div>
-            </div>
-          </div>
-          <div class="row h-[3.2rem]">
-            <div class="item">
-              <div class="lable">Type</div>
-              <div class="value">
-                <Select class="border-none! bg-inherit! m-0! b-0! h-full!" v-model="type" :options="tipTypeArry" :invalid="!type" placeholder="Tip Type" >
-                  <template #value="slotProps">
-                    <div v-if="slotProps.value" class="flex items-center">
-                      <Tag :severity="tipElement[slotProps.value].type" class="w-[6rem]!">{{tipElement[slotProps.value].title}}</Tag>
-                    </div>
-                  </template>
-                  <template #option="slotProps">
-                    <div class="flex items-center">
-                      <Tag :severity="tipElement[slotProps.option].type" class="w-[6rem]!">{{tipElement[slotProps.option].title}}</Tag>
-                    </div>
-                  </template>
-                </Select>
+          <template v-if="tip?.isStored == false">
+            <div class="row h-[3.2rem]">
+              <div class="item">
+                <div class="lable">Tip ID</div>
+                <div class="value">{{tipId}}</div>
               </div>
             </div>
-            <div class="item">
-              <div class="lable">Active</div>
-              <div class="value">
-                <ToggleSwitch v-model="active">
-                    <template #handle="{ checked }">
-                        <i :class="['!text-xs pi', { 'pi-check': checked, 'pi-times': !checked }]" />
+            <div class="row h-[3.2rem]">
+              <div class="item">
+                <div class="lable">Type</div>
+                <div class="value">
+                  <Select class="border-none! bg-inherit! m-0! b-0! h-full!" v-model="type" :options="tipTypeArry" :invalid="!type" placeholder="Tip Type" >
+                    <template #value="slotProps">
+                      <div v-if="slotProps.value" class="flex items-center">
+                        <Tag :severity="tipElement[slotProps.value].type" class="w-[6rem]!">{{tipElement[slotProps.value].title}}</Tag>
+                      </div>
                     </template>
-                </ToggleSwitch>
+                    <template #option="slotProps">
+                      <div class="flex items-center">
+                        <Tag :severity="tipElement[slotProps.option].type" class="w-[6rem]!">{{tipElement[slotProps.option].title}}</Tag>
+                      </div>
+                    </template>
+                  </Select>
+                </div>
+              </div>
+              <div class="item">
+                <div class="lable">Active</div>
+                <div class="value">
+                  <ToggleSwitch v-model="active">
+                      <template #handle="{ checked }">
+                          <i :class="['!text-xs pi', { 'pi-check': checked, 'pi-times': !checked }]" />
+                      </template>
+                  </ToggleSwitch>
+                </div>
+              </div>
+              <div class="item">
+                <div class="lable">Target</div>
+                <div v-if="type!=TipType.TimeTip" class="value">
+                  <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="target" :minFractionDigits="2" :maxFractionDigits="5" />
+                </div>
+                <div v-else class="value">
+                  <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="timeTipTarget" disabled />
+                </div>
               </div>
             </div>
-            <div class="item">
-              <div class="lable">Target</div>
-              <div v-if="type!=TipType.TimeTip" class="value">
-                <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="target" :minFractionDigits="2" :maxFractionDigits="5" />
-              </div>
-              <div v-else class="value">
-                <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="timeTipTarget" disabled />
-              </div>
-            </div>
-          </div>
 
-          <div class="row h-[3.2rem]">
-            <div class="item">
-              <div class="lable">Start Date</div>
-              <div class="value">
-                <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="startTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
+            <div class="row h-[3.2rem]">
+              <div class="item">
+                <div class="lable">Start Date</div>
+                <div class="value">
+                  <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="startTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
+                </div>
+              </div>
+              <div v-if="type==TipType.TimeTip" class="item">
+                <div class="lable">End Date</div>
+                <div class="value">
+                  <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="endTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
+                </div>
               </div>
             </div>
-            <div v-if="type==TipType.TimeTip" class="item">
-              <div class="lable">End Date</div>
-              <div class="value">
-                <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="endTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
-              </div>
-            </div>
-          </div>
 
+            <div class="row h-[3.2rem]">
+              <div class="item w-full">
+                <div class="lable">Detail</div>
+                <div class="value w-full">
+                  <InputText class="border-none! bg-inherit! m-0! b-0! h-full!" type="text" v-model="addTipDetail" fluid />
+                </div>
+              </div>
+            </div>
+          </template>
+          <template v-else>
+            <div class="row h-[3.2rem]">
+              <div class="item">
+                <div class="lable">Tip ID</div>
+                <div class="value">{{tipId}}</div>
+              </div>
+              <div class="item">
+                <div class="lable">Type</div>
+                <div class="value">
+                  <Select class="border-none! bg-inherit! m-0! b-0! h-full!" v-model="type" :options="tipTypeArry" :invalid="!type" placeholder="Tip Type" >
+                    <template #value="slotProps">
+                      <div v-if="slotProps.value" class="flex items-center">
+                        <Tag :severity="tipElement[slotProps.value].type" class="w-[6rem]!">{{tipElement[slotProps.value].title}}</Tag>
+                      </div>
+                    </template>
+                    <template #option="slotProps">
+                      <div class="flex items-center">
+                        <Tag :severity="tipElement[slotProps.option].type" class="w-[6rem]!">{{tipElement[slotProps.option].title}}</Tag>
+                      </div>
+                    </template>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            <div class="row h-[3.2rem]">
+              <div class="item">
+                <div class="lable">Active</div>
+                <div class="value">
+                  <ToggleSwitch v-model="active">
+                      <template #handle="{ checked }">
+                          <i :class="['!text-xs pi', { 'pi-check': checked, 'pi-times': !checked }]" />
+                      </template>
+                  </ToggleSwitch>
+                </div>
+              </div>
+              <div class="item">
+                <div class="lable">Target</div>
+                <div v-if="type!=TipType.TimeTip" class="value">
+                  <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="target" :minFractionDigits="2" :maxFractionDigits="5" />
+                </div>
+                <div v-else class="value">
+                  <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="timeTipTarget" disabled />
+                </div>
+              </div>
+              <div class="item">
+                <div class="lable">Start Date</div>
+                <div class="value">
+                  <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="startTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
+                </div>
+              </div>
+              <div v-if="type==TipType.TimeTip" class="item">
+                <div class="lable">End Date</div>
+                <div class="value">
+                  <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="endTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
+                </div>
+              </div>
+            </div>
+
+            <div class="row h-[3.2rem]">
+              <div class="item w-full">
+                <div class="lable">Detail</div>
+                <div class="value w-full">
+                  <InputText class="border-none! bg-inherit! m-0! b-0! h-full!" type="text" v-model="detail" fluid />
+                </div>
+              </div>
+            </div>
+          </template>
           <div class="row h-[3.2rem]">
             <div class="item w-full">
-              <div class="lable">Detail</div>
-              <div class="value w-full">
-                <InputText class="border-none! bg-inherit! m-0! b-0! h-full!" type="text" v-model="addTipDetail" fluid />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div v-else class="desription">
-        <div class="desription-body">
-
-          <div class="row h-[3.2rem]">
-            <div class="item">
-              <div class="lable">Tip ID</div>
-              <div class="value">{{tipId}}</div>
-            </div>
-            <div class="item">
-              <div class="lable">Type</div>
+              <div class="lable">Detail StartTime</div>
               <div class="value">
-                <Select class="border-none! bg-inherit! m-0! b-0! h-full!" v-model="type" :options="tipTypeArry" :invalid="!type" placeholder="Tip Type" >
-                  <template #value="slotProps">
-                    <div v-if="slotProps.value" class="flex items-center">
-                      <Tag :severity="tipElement[slotProps.value].type" class="w-[6rem]!">{{tipElement[slotProps.value].title}}</Tag>
-                    </div>
-                  </template>
-                  <template #option="slotProps">
-                    <div class="flex items-center">
-                      <Tag :severity="tipElement[slotProps.option].type" class="w-[6rem]!">{{tipElement[slotProps.option].title}}</Tag>
-                    </div>
-                  </template>
-                </Select>
+                <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="detailStartTime" updateModelType="string" dateFormat="yymmdd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
               </div>
             </div>
-          </div>
-
-          <div class="row h-[3.2rem]">
-            <div class="item">
-              <div class="lable">Active</div>
-              <div class="value">
-                <ToggleSwitch v-model="active">
-                    <template #handle="{ checked }">
-                        <i :class="['!text-xs pi', { 'pi-check': checked, 'pi-times': !checked }]" />
-                    </template>
-                </ToggleSwitch>
-              </div>
-            </div>
-            <div class="item">
-              <div class="lable">Target</div>
-              <div v-if="type!=TipType.TimeTip" class="value">
-                <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="target" :minFractionDigits="2" :maxFractionDigits="5" />
-              </div>
-              <div v-else class="value">
-                <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="timeTipTarget" disabled />
-              </div>
-            </div>
-            <div class="item">
-              <div class="lable">Start Date</div>
-              <div class="value">
-                <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="startTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
-              </div>
-            </div>
-            <div v-if="type==TipType.TimeTip" class="item">
-              <div class="lable">End Date</div>
-              <div class="value">
-                <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="endTime" updateModelType="string" dateFormat="yy-mm-dd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
-              </div>
-            </div>
-          </div>
-
-          <div class="row h-[3.2rem]">
             <div class="item w-full">
-              <div class="lable">Detail</div>
-              <div class="value w-full">
-                <InputText class="border-none! bg-inherit! m-0! b-0! h-full!" type="text" v-model="detail" fluid />
+              <div class="lable">Detail EndTime</div>
+              <div class="value">
+                <DatePicker inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="detailEndTime" updateModelType="string" dateFormat="yymmdd" showButtonBarshowIcon iconDisplay="input" placeholder="Date"/>
+              </div>
+            </div>
+            <div class="item w-full">
+              <div class="lable">Detail Info</div>
+              <div class="value">
+                <InputText class="border-none! bg-inherit! m-0! b-0! h-full!" type="text" v-model="detailInfo" placeholder="Mode | Other"/>
+              </div>
+            </div>
+            <div class="item w-full">
+              <div class="lable">Detail Period</div>
+              <div class="value">
+                <Select v-model="detailPeriod" :options="periodOptions" class="border-none! bg-inherit! m-0! b-0! h-full!"></Select>
               </div>
             </div>
           </div>

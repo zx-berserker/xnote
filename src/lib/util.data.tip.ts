@@ -18,6 +18,25 @@ export enum TipType {
   Undefine = 100,
 };
 
+export const tipTypeList: number[] = [];
+for(const item in TipType) {
+  if(isNaN(Number(item))){
+    continue;
+  }
+  tipTypeList.push(Number(item));
+}
+
+export function getTipTypeList() {
+  const tipTypeList: any[] = [];
+  for(const item in TipType) {
+    if(isNaN(Number(item))){
+      continue;
+    }
+    tipTypeList.push(Number(item));
+  }
+  return tipTypeList;
+}
+
 const tipAlertFunction = {
   0:(param1:any, param2:any)=>false,
   1:(param1:any, param2:any)=>false,

@@ -1,5 +1,6 @@
 <script lang="ts" setup name="AppMenu">
 import { menus, type IMenu } from '@/layouts/menu'
+import { testMode } from '@/stores/config'
 import { g_activeTableValue, g_indexTableName } from '@/stores/globle'
 import { useRouter } from 'vue-router'
 
@@ -8,10 +9,14 @@ const router = useRouter()
 // const isCollapse = ref(false)
 
 const handleOpen = (menu:IMenu) => {
-  console.log("handleOpen",menu.name)
-  g_activeTableValue.value = "index";
+  if(testMode) {
+    console.log("handleOpen",menu.name);
+  }
+  if (g_activeTableValue.value !== "index") {
+    g_activeTableValue.value = "index";
+  }
   g_indexTableName.value = menu.name;
-  router.replace(menu.url);
+  router.push(menu.url);
 
 }
 

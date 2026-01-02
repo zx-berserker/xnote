@@ -11,12 +11,12 @@ export const xNoteService = axios.create({
 xNoteService.interceptors.request.use(config => config, err => Promise.reject(err));
 
 
-export const eastmoneyService = axios.create({
+export const eastmoneyRealtimeQuoteService = axios.create({
     baseURL:"https://71.push2.eastmoney.com/",
     timeout: 3000
 });
 
-eastmoneyService.interceptors.request.use(config => config, err => Promise.reject(err));
+eastmoneyRealtimeQuoteService.interceptors.request.use(config => config, err => Promise.reject(err));
 
 
 // service.interceptors.response.use((res:AxiosResponse) => {
@@ -55,7 +55,7 @@ export function xNoteDelete(url:string, data:any) {
 }
 
 
-export function eastmoneyGet(url:string, params:any) {
+export function eastmoneyRealtimeQuoteGet(url:string, params:any) {
   return new Promise((resolve, reject) => {
       const id = params.exchange + "." + params.code;
       const param = {
@@ -65,7 +65,7 @@ export function eastmoneyGet(url:string, params:any) {
         volt:2,
         fields:"f43,f46,f44,f45,f170,f47,f48,f168",
       }
-    eastmoneyService({ url, method: 'get', params:param }).then((res:AxiosResponse)=> {
+    eastmoneyRealtimeQuoteService({ url, method: 'get', params:param }).then((res:AxiosResponse)=> {
       const time = dayjs().format("YYYY-MM-DD");
       const data = {
         time: time,

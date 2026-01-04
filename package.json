@@ -15,6 +15,7 @@
     "lint": "eslint . --fix --cache"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.1.0",
     "@primeuix/themes": "^2.0.1",
     "@primevue/auto-import-resolver": "^4.4.1",
     "@tailwindcss/postcss": "^4.1.17",

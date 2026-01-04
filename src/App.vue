@@ -7,10 +7,8 @@ dataInit();
 </script>
 
 <template>
-  <component :is="$route.meta.layout || 'div'">
-        <RouterView />
-  </component>
+    <router-view/>
 </template>
 
-<style></style>
+<style scoped></style>
 

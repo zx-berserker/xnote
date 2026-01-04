@@ -1,45 +1,53 @@
 export interface IMenu {
   name: string,
-  id: string,
-  url: string,
+  url?: string,
+  to?: string,
   icon: string,
+  subMenu? : IMenu[],
+  class?: string,
 }
 
 export const menus = [
     {
         name: "Home",
-        id: "1",
-        url: "/home",
+        to: "/home",
         icon: "pi pi-fw pi-home",
     },
     {
         name: "TradingView",
-        id: "2",
-        url: "/trading-view",
+        to: "/trading-view",
         icon: "pi pi-fw pi-chart-pie",
     },
     {
         name: "Tips",
-        id: "4",
-        url: "/tips",
+        to: "/tips",
         icon: "pi pi-fw pi-eye",
     },
     {
         name: "Notes",
-        id: "3",
-        url: "/notes",
+        to: "/notes",
         icon: "pi pi-fw pi-clipboard",
     },
     {
         name: "Todo",
-        id: "5",
-        url: "/todo",
+        to: "/todo",
         icon: "pi pi-fw pi-calendar-clock",
     },
     {
+        name: "AI",
+        icon: "pi pi-fw pi-sparkles",
+        subMenu: [
+            {
+                name: "AIFastNews",
+                to: "/ai/fastnews",
+                icon: "fa-light fa-newspaper",
+            },
+        ]
+
+    },
+    {
         name: "Setting",
-        id: "6",
-        url: "/setting",
+        to: "/setting",
         icon: "pi pi-fw pi-cog",
     },
 

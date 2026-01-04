@@ -6,7 +6,7 @@ import { ref, computed, watch, onUnmounted } from 'vue';
 import { g_activeTableValue, g_indexTableName, g_tables } from "@/stores/globle";
 import { Table } from '@/components/table/table';
 import { useTablesStore } from '@/stores/table';
-
+import { RouterView } from 'vue-router';
 
 import { useLayout } from './layout';
 import Tabs from 'primevue/tabs';
@@ -111,7 +111,7 @@ function isOutsideClicked(event:any) {
           </TabList>
           <TabPanels :key="g_activeTableValue" class="p-0! h-full!" >
             <TabPanel value="index" class="h-full! flex">
-              <slot />
+              <router-view></router-view>
             </TabPanel>
             <TabPanel v-for="item in tableStore.g_tables" :key="item.id" :value="item.id" class="h-full! flex">
               <component :is="item.component" :data="item.data" :key="item.refresh"/>

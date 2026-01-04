@@ -24,6 +24,24 @@
     padding: 0;
     list-style-type: none;
 
+    a {
+        user-select: none;
+
+        &.active-menuitem {
+            > .layout-submenu-toggler {
+                transform: rotate(-180deg);
+            }
+        }
+    }
+
+    li.active-menuitem {
+        > a {
+            .layout-submenu-toggler {
+                transform: rotate(-180deg);
+            }
+        }
+    }
+
     ul {
         margin: 0;
         padding: 0;
@@ -58,7 +76,7 @@
                 transition: transform var(--element-transition-duration);
             }
 
-            &.active {
+            &.active-route {
                 font-weight: 700;
                 color: var(--primary-color);
             }

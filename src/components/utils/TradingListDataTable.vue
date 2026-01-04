@@ -7,6 +7,7 @@ import { TipType, tipTypeList } from '@/lib/util.data.tip';
 import TipControlButton from './TipControlButton.vue';
 import TipTag from '@/components/utils/TipTag.vue';
 import { FilterMatchMode, FilterOperator } from '@primevue/core/api';
+import { addTradingTable } from '@/components/table/table';
 
 interface IPropsData {
   height: string;
@@ -147,7 +148,7 @@ onBeforeMount(()=>{
 
 
 
-  <DataTable v-if="isDataReady == true" v-model:expandedRows="expandedRows" :value="tradingList" data-key="tradingKey" :scroll-height=props.height :row-hover="true"
+  <DataTable v-if="isDataReady == true" v-model:expandedRows="expandedRows" :value="tradingList" data-key="tradingKey" :scroll-height=props.height :row-hover="true" showGridlines
   table-style="min-width: [30rem]" :key="refresh" stripedRows v-model:filters="tradingFilters" :globalFilterFields="['tradingData.name', 'tradingData.code']" filterDisplay="menu" >
     <template #header>
       <div class="flex flex-wrap justify-between">
@@ -189,7 +190,7 @@ onBeforeMount(()=>{
     </Column>
     <Column field="tradingData.name" header="Name">
       <template #body="slotProps">
-        <Button variant="text" severity="info">{{slotProps.data.tradingData.name+" ("+slotProps.data.tradingData.code+")"}}</Button>
+        <Button variant="text" severity="info" @click="addTradingTable(slotProps.data.tradingData)">{{slotProps.data.tradingData.name+" ("+slotProps.data.tradingData.code+")"}}</Button>
       </template>
     </Column>
     <Column field="watchData.value.pct_chg" header="%" sortable style="min-width: 8rem;" >
@@ -215,13 +216,18 @@ onBeforeMount(()=>{
     </Column>
     <template #expansion="slotProps">
       <div class="p-4">
-        <DataTable v-model:filters="tipFilters" :value="Array.from(slotProps.data.tipMap.value.values())" filterDisplay="menu" stripedRows :globalFilterFields="['detail', 'target_str']">
+        <DataTable v-model:filters="tipFilters" :value="Array.from(slotProps.data.tipMap.value.values())" filterDisplay="menu" stripedRows :globalFilterFields="['detail', 'target_str']" showGridlines>
           <template #header>
             <div class="flex flew-row items-center gap-4">
               <span class=" font-semibold">Tips</span>
               <Button type="button" icon="pi pi-filter-slash" label="Clear" size="small" variant="outlined" @click="clearTipFilters" />
-              <InputText v-model="tipFilters['global'].value" placeholder="Keyword Search" />
-              <tip-control-button v-model:tip-drawer-display="tipDrawerDispaly" v-model:refresh="refresh" type='add' :value="slotProps.data.tradingData" size="small" ></tip-control-button>
+              <IconField>
+                <InputIcon>
+                    <i class="pi pi-search" />
+                </InputIcon>
+                <InputText v-model="tipFilters['global'].value" size="small" placeholder="Keyword Search" />
+              </IconField>
+              <tip-control-button v-model:tip-drawer-display="tipDrawerDispaly" v-model:refresh="refresh" type='add' :value="slotProps.data.tradingData" size="small" :tip-drawer-name="tipDrawerName" ></tip-control-button>
             </div>
           </template>
           <Column field="isAlert.value" header="Alert" dataType="boolean"  filterField="isAlert.value" :showFilterMatchModes="false">
@@ -266,7 +272,7 @@ onBeforeMount(()=>{
           </Column>
           <Column field="" header="Operation">
             <template #body="slotProps">
-              <tip-control-button v-model:tip-drawer-display="tipDrawerDispaly" v-model:refresh="refresh" type='group' :value="slotProps.data.tipId" size="small" :use-label="true"></tip-control-button>
+              <tip-control-button v-model:tip-drawer-display="tipDrawerDispaly" v-model:refresh="refresh" type='group' :value="slotProps.data.tipId" size="small" :use-label="true" :tip-drawer-name="tipDrawerName"></tip-control-button>
             </template>
           </Column>
 

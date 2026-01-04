@@ -20,11 +20,11 @@ import TipTag from "../utils/TipTag.vue";
 
 
 const tableData = defineProps<{data:ITradingTableData}>();
-const g_tipDrawerDisplay = ref(false);
+const tipDrawerDisplay = ref(false);
 const tradingTableRefresh = ref(0);
 const tipConfirmPopup = useConfirm();
 const dateNow = dayjs().format("YYYY-MM-DD");
-const tipDrawerName = "tipDrawer_" + tableData.data.tradingKey;
+const tipDrawerName = "tradingTable_tipDrawer_" + tableData.data.tradingKey;
 const currentTipStore = useTipDrawerCurrentTipStore();
 
 let currentTip:Tip;
@@ -242,8 +242,8 @@ onUnmounted(() => {
 function tipUpdate(tipId:string) {
 
   currentTip = trading.tipMap.value.get(tipId)!;
-  currentTipStore.setCurrent(currentTip);
-  g_tipDrawerDisplay.value = true;
+  currentTipStore.setCurrent(tipDrawerName, currentTip);
+  tipDrawerDisplay.value = true;
   if(testMode) {
     console.log("tipUpdate(): " + tipId)
   }
@@ -295,8 +295,8 @@ function addTip() {
     active: true,
     target: 0,
   }, false);
-  currentTipStore.setCurrent(currentTip);
-  g_tipDrawerDisplay.value = true;
+  currentTipStore.setCurrent(tipDrawerName, currentTip);
+  tipDrawerDisplay.value = true;
 }
 
 
@@ -466,7 +466,7 @@ function holdButtonOnClock() {
 
 
     </div>
-    <tip-drawer v-model="g_tipDrawerDisplay" v-model:refresh="tradingTableRefresh" :drawerName="tipDrawerName"/>
+    <tip-drawer v-model="tipDrawerDisplay" v-model:refresh="tradingTableRefresh" :drawerName="tipDrawerName"/>
   </div>
 
 

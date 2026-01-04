@@ -1,8 +1,8 @@
 import axios from 'axios'
 import  {type AxiosResponse } from 'axios'
-// import { ElMessage } from 'element-plus';
 import {serverUrl} from '@/stores/config'
 import dayjs from 'dayjs';
+import { g_isUseInternet } from '@/stores/globle';
 
 export const xNoteService = axios.create({
     baseURL: serverUrl,
@@ -57,14 +57,17 @@ export function xNoteDelete(url:string, data:any) {
 
 export function eastmoneyRealtimeQuoteGet(url:string, params:any) {
   return new Promise((resolve, reject) => {
-      const id = params.exchange + "." + params.code;
-      const param = {
-        secid:id,
-        invt:2,
-        fltt:2,
-        volt:2,
-        fields:"f43,f46,f44,f45,f170,f47,f48,f168",
-      }
+    const id = params.exchange + "." + params.code;
+    const param = {
+      secid:id,
+      invt:2,
+      fltt:2,
+      volt:2,
+      fields:"f43,f46,f44,f45,f170,f47,f48,f168",
+    }
+    if(g_isUseInternet.value == false) {
+      resolve(null);
+    }
     eastmoneyRealtimeQuoteService({ url, method: 'get', params:param }).then((res:AxiosResponse)=> {
       const time = dayjs().format("YYYY-MM-DD");
       const data = {

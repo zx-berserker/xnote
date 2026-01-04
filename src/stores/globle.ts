@@ -7,6 +7,7 @@ import { Favor, Hold } from '@/lib/util.data.favor.hold';
 
 export const g_activeTableValue = ref("index");
 export const g_indexTableName = ref("Home");
+export const g_isUseInternet = ref(true);
 
 export const g_tradingDataCount = computed(() => g_tradingDataMap.size);
 export const g_tradingDataMap = shallowReactive<Map<string,TradingData>>(new Map<string,TradingData>());
@@ -14,8 +15,6 @@ export const g_tradingCount = computed(() => g_tradingMap.size);
 export const g_tradingMap = shallowReactive<Map<string,Trading>>(new Map<string,Trading>());
 export const g_noteCount = computed(() => g_noteMap.size);
 export const g_noteMap = shallowReactive<Map<string,any>>(new Map<string,any>()); // TODO
-export const g_tipDrawerDisplay = ref(false);
-export const g_isTradingTableRefresh = ref(0);
 export const g_tables = ref()
 export const g_currentUser = ref()
 export const g_limitData = ref(null);
@@ -29,4 +28,5 @@ export const g_favorMap = shallowReactive<Map<string,Favor>>(new Map<string,Favo
 export const g_favorCount = computed(() => g_favorMap.size);
 export const g_holdMap = shallowReactive<Map<string,Hold>>(new Map<string,Hold>());
 export const g_holdCount = computed(() => g_holdMap.size);
+
 

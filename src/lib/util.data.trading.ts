@@ -4,7 +4,7 @@ import { ConditionVariable, getTradingKey } from "./util.lib";
 import { tradingWatchTime } from "@/stores/config";
 import { g_tipMap, Tip, TipType } from "./util.data.tip";
 import { computed, ref } from "vue";
-import { g_tradingDataMap } from "@/stores/globle";
+import { g_isUseInternet, g_tradingDataMap } from "@/stores/globle";
 
 
 export enum QuoteType {
@@ -234,8 +234,17 @@ export class Trading {
         }
         this.isWatchDoing = false;
       }).catch(err => {
-        this.watchData.value = this.quoteSeries[QuoteType.Daily].at(-1);
-        console.log("Trading.watch() api error:" + err);
+
+        if(g_isUseInternet.value){
+          console.log("Trading.watch() api error:" + err);
+        }
+        else {
+          this.watchData.value = this.quoteSeries[QuoteType.Daily].at(-1);
+          for(const tip of this.tipMap.value.values()){
+            tip.alert(this.watchData.value);
+          }
+        }
+
         this.isWatchDoing = false;
       });
     }

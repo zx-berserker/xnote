@@ -13,6 +13,7 @@ import { addTab, addTradingTable, TableType } from "@/components/table/table";
 import { testMode } from "@/stores/config";
 import { getTradingKey } from "@/lib/util.lib";
 import { g_tipMap, g_tipAlertRefresh } from "@/lib/util.data.tip";
+import { g_isUseInternet } from "@/stores/globle";
 
 
 
@@ -101,6 +102,10 @@ function addTradingTableOnClick(tradingData:TradingData) {
   searchVisible.value = false;
 }
 
+function useInternetOnClick() {
+  g_isUseInternet.value = !g_isUseInternet.value;
+}
+
 </script>
 
 
@@ -115,6 +120,10 @@ function addTradingTableOnClick(tradingData:TradingData) {
 
         <div class="layout-topbar-actions">
           <div class="layout-config-menu">
+
+            <button type="button" class="layout-topbar-action" @click="useInternetOnClick">
+                <i :class="['fa-regular', { 'fa-link-horizontal': g_isUseInternet, 'fa-link-horizontal-slash': !g_isUseInternet }]"></i>
+            </button>
 
             <Button type="button" label="Search" icon="pi pi-search" badgeSeverity="contrast" variant="outlined" @click="searchVisible = true"/>
 

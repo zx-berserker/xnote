@@ -15,9 +15,11 @@ const tipConfirmPopup = useConfirm();
 
 interface IPropsData {
   type: TypeString<"add" | "update" | "delete" | "group">;
-  size?: TypeString<"small" | "larger">;
+  size?: TypeString<"small" | "large">;
   useLabel?: boolean;
   value: string | Tip | TradingData;
+  tipDrawerName: string;
+  variant?: TypeString<"text" | "outlined" | "link" | "">;
 }
 const props= defineProps<IPropsData>();
 const ConfirmNameBase = "TipControlDelete";
@@ -38,6 +40,7 @@ function getCurrentTip():Tip {
       type: TipType.Undefine,
       tradingDataId: props.value.id,
       tradingDataName: props.value.name,
+      tradingDataCode: props.value.code,
       detail: "",
       active: true,
       target: 0,
@@ -53,7 +56,7 @@ function getCurrentTip():Tip {
 
 function addOnClick() {
   const currentTip = getCurrentTip();
-  currentTipStore.setCurrent(currentTip);
+  currentTipStore.setCurrent(props.tipDrawerName, currentTip);
   tipDrawerDisplay.value = true;
 }
 
@@ -90,7 +93,7 @@ function deleteOnClick(event:any) {
 
 function updateOnClick() {
   const currentTip = getCurrentTip();
-  currentTipStore.setCurrent(currentTip);
+  currentTipStore.setCurrent(props.tipDrawerName, currentTip);
   tipDrawerDisplay.value = true;
 }
 
@@ -100,19 +103,19 @@ function updateOnClick() {
 
 <template>
   <template v-if="props.type === 'update'">
-    <Button :size="props.size" severity="info" variant="text" icon="pi pi-pencil" :label="props.useLabel?'Update': ''" @click="updateOnClick"></Button>
+    <Button :size="props.size" severity="info" :variant="props.variant !==undefined ? props.variant : 'text'" icon="pi pi-pencil" :label="props.useLabel?'Update': ''" @click="updateOnClick"></Button>
   </template>
   <template v-if="props.type === 'delete'">
     <ConfirmPopup :group="ConfirmNameBase"></ConfirmPopup>
-    <Button :size="props.size" severity="danger" variant="text" icon="pi pi-trash" :label="props.useLabel?'Delete': ''" @click="deleteOnClick($event)"></Button>
+    <Button :size="props.size" severity="danger" :variant="props.variant !==undefined ? props.variant : 'text'"  icon="pi pi-trash" :label="props.useLabel?'Delete': ''" @click="deleteOnClick($event)"></Button>
   </template>
   <template v-if="props.type === 'add'">
-    <Button  :size="props.size" severity="danger" variant="text" icon="pi pi-plus" :label="props.useLabel?'Add': ''" @click="addOnClick"></Button>
+    <Button  :size="props.size" severity="danger" :variant="props.variant !==undefined ? props.variant : 'text'"  icon="pi pi-plus" :label="props.useLabel?'Add': ''" @click="addOnClick"></Button>
   </template>
   <template v-if="props.type === 'group'">
     <ConfirmPopup :group="ConfirmNameBase"></ConfirmPopup>
-    <Button :size="props.size" severity="info" variant="text" icon="pi pi-pencil" :label="props.useLabel?'Update': ''" @click="updateOnClick"></Button>
-    <Button :size="props.size" severity="danger" variant="text" icon="pi pi-trash" :label="props.useLabel?'Delete': ''" @click="deleteOnClick($event)"></Button>
+    <Button :size="props.size" severity="info" :variant="props.variant !==undefined ? props.variant : 'text'"  icon="pi pi-pencil" :label="props.useLabel?'Update': ''" @click="updateOnClick"></Button>
+    <Button :size="props.size" severity="danger" :variant="props.variant !==undefined ? props.variant : 'text'"  icon="pi pi-trash" :label="props.useLabel?'Delete': ''" @click="deleteOnClick($event)"></Button>
   </template>
 
 

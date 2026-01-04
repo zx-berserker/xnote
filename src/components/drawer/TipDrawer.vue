@@ -16,6 +16,8 @@ import InputNumber from 'primevue/inputnumber';
 import InputText from 'primevue/inputtext';
 import { type ITipDrawerPropos } from './drawer';
 import { useTipDrawerCurrentTipStore } from '@/stores/component';
+import { g_tradingMap } from '@/stores/globle';
+import { getTradingData, Trading, type TradingData } from '@/lib/util.data.trading';
 
 const currentTipStore = useTipDrawerCurrentTipStore();
 const tipDrawerDisplay = defineModel<boolean>({required:true});
@@ -24,6 +26,7 @@ const drawerConfirm = useConfirm();
 const propos = defineProps<ITipDrawerPropos>();
 let is_new = true;
 let is_accept_close = false;
+const headerString = ref("");
 
 const tipTypeArry = [];
 for (const item of Object.values(tipElement)) {
@@ -139,16 +142,19 @@ function confirmClick() {
           targetNumber = target.value;
         }
 
-        tip.store(
-          {
-            type: type.value,
-            active: active.value,
-            target: targetNumber,
-            detail: addTipDetail.value,
-            startTime: startTime!.value,
-          }
-        );
-
+        tip.store({
+          type: type.value,
+          active: active.value,
+          target: targetNumber,
+          detail: addTipDetail.value,
+          startTime: startTime!.value,
+        });
+        if (!g_tradingMap.has(tip.tradingKey)) {
+          getTradingData((tradingData:TradingData) => {
+            const trading = new Trading(tip.tradingKey, tradingData);
+            g_tradingMap.set(tip.tradingKey, trading);
+          },tip.tradingDataId);
+        }
       }
       refresh.value! ++;
 
@@ -198,7 +204,8 @@ const addTipDetail = ref("");
 watch(tipDrawerDisplay, (newValue) => {
   if(newValue && is_new) {
     is_new = false;
-    tip = currentTipStore.getCurrent();
+    tip = currentTipStore.getCurrent(propos.drawerName);
+    headerString.value = `${tip.tradingDataName} (${tip.tradingDataCode})`
     tipId.value = tip.tipId;
     type.value = tip.type;
     active.value = tip.active.value;
@@ -208,7 +215,7 @@ watch(tipDrawerDisplay, (newValue) => {
     if(type.value == TipType.TimeTip) {
       endTime.value = dayjs(target.value).format("YYYY-MM-DD");
     }
-    console.log("TipDrawer g_tipDrawerDisplay watch() active: " + tip.active.value);
+    console.log("TipDrawer tipDrawerDisplay watch() active: " + tip.active.value);
     is_accept_close = false;
   }
   else {
@@ -235,10 +242,10 @@ watch(addTipDetailComputed,(newValue)=> {
   <Drawer v-model:visible="tipDrawerDisplay" position="bottom" class="h-[30rem]!">
     <template #header>
       <div v-if="tip?.isStored == false" class="desription">
-        <div class="desription-header">Tip Add</div>
+        <div class="desription-header">{{`Tip Add: ${headerString}`}}</div>
       </div>
       <div v-else class="desription">
-        <div class="desription-header">Tip Update</div>
+        <div class="desription-header">{{`Tip Update: ${headerString}`}}</div>
       </div>
     </template>
     <template #default>

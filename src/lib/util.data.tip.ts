@@ -111,6 +111,7 @@ export interface ITip {
   type?: TipType,
   tradingDataId?: number,
   tradingDataName?: string,
+  tradingDataCode?: string,
   detail?: string,
   active?: boolean,
   startTime?:string,
@@ -124,6 +125,7 @@ export class Tip {
   tradingKey: string;
   tradingDataId: number;
   tradingDataName: string;
+  tradingDataCode: string;
   detail: string = "";
   active = ref(false);
   startTime: string;
@@ -146,6 +148,7 @@ export class Tip {
     this.tradingKey = getTradingKey(tip.tradingDataId!);
     this.tradingDataId = tip.tradingDataId!;
     this.tradingDataName = tip.tradingDataName!;
+    this.tradingDataCode = tip.tradingDataCode!;
     this.detail = tip.detail!;
     this.active.value = tip.active!
     this.startTime = tip.startTime!;
@@ -250,6 +253,7 @@ export class Tip {
           type: this.type,
           tradingDataId: this.tradingDataId,
           tradingDataName: this.tradingDataName,
+          tradingDataCode: this.tradingDataCode,
           detail: this.detail,
           active: this.active.value,
           startTime: this.startTime,
@@ -312,27 +316,6 @@ export class Tip {
           }
           break;
       }
-      // if( key == "active") {
-      //   this.active.value = tipParam[key]!;
-      //   if(tipParam[key] == false) {
-      //     this.closeAlert();
-      //   }
-      // }
-      // else if ( key == "detail" ) {
-      //   this.detail = tipParam[key]!;
-      // }
-      // else if ( key == "target" ) {
-      //   this.target = tipParam[key]!;
-      //   if (this.type == TipType.TimeTip) {
-      //     this.target_str = dayjs(this.target).format('YYYY-MM-DD');
-      //   }
-      //   else {
-      //     this.target_str = String(this.target);
-      //   }
-      // }
-      // else if ( key == "startTime" ) {
-      //   this.startTime = tipParam[key]!;
-      // }
 
       if(testMode) {
         console.log("Tip update() for key:" + key);
@@ -345,6 +328,7 @@ export class Tip {
         type: this.type,
         tradingDataId: this.tradingDataId,
         tradingDataName: this.tradingDataName,
+        tradingDataCode: this.tradingDataCode,
         detail: this.detail,
         active: this.active.value,
         startTime: this.startTime,

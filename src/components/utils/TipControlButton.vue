@@ -44,6 +44,7 @@ function getCurrentTip():Tip {
       detail: "",
       active: true,
       target: 0,
+      targetBase: 0,
     }, false);
     return tip;
   }

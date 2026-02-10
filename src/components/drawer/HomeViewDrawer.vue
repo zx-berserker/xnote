@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue';
 import dayjs from 'dayjs';
 import api, { checkDBApiResSuccess, getDBApiResData } from "@/api/http.api";
 import { g_basisData, g_basisDataCount, g_currentUser, g_limitData, g_limitDataCount, g_ratioUpDownData, g_ratioUpDownDataCount } from '@/stores/globle';
-import { defaultLocalDataQueryLimit } from '@/stores/config';
+import { defaultLocalDataQueryLimit, testMode } from '@/stores/config';
 
 
 
@@ -35,34 +35,34 @@ const hsChg = computed(() => (hs300.value! - lastBasis.value.hs300) / lastBasis.
 const chgBasis10 = computed(() => (hsChg.value - ifChg.value) * 10);
 
 const ratioTextarea = ref('')
-const ratioUpDownLabels =["上证","深证","创业","科创","科创50","沪深300","中证A50","中证1000","涨幅±3"];
+const ratioUpDownLabels =["上证","沪深300","深证","中证A50","创业","中证1000","科创","涨幅3","科创50"];
 const ratioUpDownMap = new Map();
 class RatioItem {
   up;
   down;
   ratio;
-
+  label;
   constructor(label:string) {
+    this.label = label;
     this.up = computed(() => {
       if(ratioTextarea.value.length == 0) {
         return -1;
       }
-      const StartStr = label + 'up';
-      let start = ratioTextarea.value.indexOf(StartStr);
-      start = ratioTextarea.value.indexOf("(", start) + 1;
-      const end = ratioTextarea.value.indexOf(")", start);
-      console.log(ratioTextarea.value.substring(start, end))
-      return parseInt(ratioTextarea.value.substring(start, end))
+      const StartStr = this.label + 'up';
+      const start = ratioTextarea.value.indexOf(StartStr);
+      const begin = ratioTextarea.value.indexOf("(", start) + 1;
+      const end = ratioTextarea.value.indexOf(")", begin);
+      return parseInt(ratioTextarea.value.substring(begin, end))
     });
     this.down = computed(() => {
       if(ratioTextarea.value.length == 0) {
         return -1;
       }
-      const StartStr = label + 'down';
-      let start = ratioTextarea.value.indexOf(StartStr);
-      start = ratioTextarea.value.indexOf("(", start) + 1;
-      const end = ratioTextarea.value.indexOf(")", start);
-      return parseInt(ratioTextarea.value.substring(start, end),10)
+      const StartStr = this.label + 'down';
+      const start = ratioTextarea.value.indexOf(StartStr);
+      const begin = ratioTextarea.value.indexOf("(", start) + 1;
+      const end = ratioTextarea.value.indexOf(")", begin);
+      return parseInt(ratioTextarea.value.substring(begin, end),10)
     });
     this.ratio = computed(() => this.up.value / (this.down.value + this.up.value));
   }
@@ -159,9 +159,9 @@ function confirmAccept() {
         zz100Up: ratioUpDownMap.get("中证1000").up.value,
         zz100down: ratioUpDownMap.get("中证1000").down.value,
         zz100Ratio: ratioUpDownMap.get("中证1000").ratio.value.toFixed(5),
-        chg3Up: ratioUpDownMap.get("涨幅±3").up.value,
-        chg3down: ratioUpDownMap.get("涨幅±3").down.value,
-        chg3Ratio: ratioUpDownMap.get("涨幅±3").ratio.value.toFixed(5),
+        chg3Up: ratioUpDownMap.get("涨幅3").up.value,
+        chg3down: ratioUpDownMap.get("涨幅3").down.value,
+        chg3Ratio: ratioUpDownMap.get("涨幅3").ratio.value.toFixed(5),
       });
       break;
   }
@@ -215,8 +215,8 @@ watch(display,(newVal, oldVal) => {
 
 
 function basisQueryOnClick() {
-  const hs300ApiData = api.getRealtimeQuote({code:"000300", exchange:"1"});
-  const ifApiData = api.getRealtimeQuote({code:"IFM0", exchange:"220"});
+  const hs300ApiData = api.getRealtimeQuote({code:"000300", exchange:"1", invalid:false});
+  const ifApiData = api.getRealtimeQuote({code:"IFM0", exchange:"220", invalid:false});
   hs300ApiData.then(res => {
     if(res.data.close) {
       hs300.value = res.data.close;

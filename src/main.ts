@@ -2,7 +2,9 @@ import { createApp } from 'vue'
 import pinia from '@/stores'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
+import utc from 'dayjs/plugin/utc' // ES 2015
 
+dayjs.extend(utc);
 
 import App from './App.vue'
 
@@ -21,7 +23,7 @@ import '@/assets/styles.scss';
 
 
 dayjs.locale('zh-cn')
-
+dayjs.extend(utc);
 const app = createApp(App)
 
 app.use(PrimeVue, {

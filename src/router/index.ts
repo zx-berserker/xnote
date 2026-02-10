@@ -39,8 +39,18 @@ const router = createRouter({
         },
         {
           path: '/ai/fastnews',
-          name: 'ai',
+          name: 'aiFastnews',
           component: () => import("@/views/AIFastNewsView.vue"),
+        },
+        {
+          path: '/ai/deepseek',
+          name: 'aiDeepseek',
+          component: () => import("@/views/AIDeepseekView.vue"),
+        },
+        {
+          path: '/ai/qwen',
+          name: 'aiQwen',
+          component: () => import("@/views/AIQwenView.vue"),
         },
         {
           path: '/setting',

@@ -107,20 +107,20 @@ const isDataReady = computed<boolean>(()=>{
                   <Button icon="pi pi-times" variant="text" rounded @click="searchString=''"/>
                 </InputGroupAddon>
               </InputGroup>
-          <Popover ref="popoSearch">
-            <div class="flex flex-col gap-4 w-[15rem]">
-                <div>
-                    <ul class="list-none p-0 m-0 flex flex-col">
-                        <li v-for="(tradingData, index) in searchList" :key="index" class="flex items-center gap-2 px-2 py-3 hover:bg-emphasis cursor-pointer rounded-border" @click="popoSelectMemberOnClick(tradingData)">
-                            <div>
-                                <span class="font-medium">{{ tradingData.name }}</span>
-                                <div class="text-normal text-surface-500 dark:text-surface-400">{{ tradingData.code}}</div>
-                            </div>
-                        </li>
-                    </ul>
+              <Popover ref="popoSearch">
+                <div class="flex flex-col gap-4 w-[15rem]">
+                    <div>
+                        <ul class="list-none p-0 m-0 flex flex-col">
+                            <li v-for="(tradingData, index) in searchList" :key="index" class="flex items-center gap-2 px-2 py-3 hover:bg-emphasis cursor-pointer     rounded-border" @click="popoSelectMemberOnClick(tradingData)">
+                                <div>
+                                    <span class="font-medium">{{ tradingData.name }}</span>
+                                    <div class="text-normal text-surface-500 dark:text-surface-400">{{ tradingData.code}}</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
-            </div>
-        </Popover>
+              </Popover>
             </div>
 
             <div class="col-span-12 xl:col-span-2">

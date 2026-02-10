@@ -1,6 +1,6 @@
 import { testMode } from '@/stores/config';
-import { xNoteGet, eastmoneyRealtimeQuoteGet, xNotePut, xNoteDelete, xNotePost } from './http.config';
-import type { EastmoneyQuery, TipQuery, ProductQuery, QuoteQuery, LocalQuery, FavorQuery, HoldQuery } from './type';
+import { xNoteGet, eastmoneyRealtimeQuoteGet, xNotePut, xNoteDelete, xNotePost, xQuantPost } from './http.config';
+import type { EastmoneyQuery, TipQuery, ProductQuery, QuoteQuery, LocalQuery, FavorQuery, HoldQuery, UpdateQuoteData } from './type';
 
 
 export default {
@@ -10,9 +10,9 @@ export default {
     getQuoteMonthlyList: (params:QuoteQuery) => xNoteGet('/api/v1/xquant/quote_monthly/list', params),
 
 
-    getRealtimeQuote: (params: EastmoneyQuery) => eastmoneyRealtimeQuoteGet('/api/qt/stock/get', params),
+    // getRealtimeQuote: (params: EastmoneyQuery) => eastmoneyRealtimeQuoteGet('/api/qt/stock/get', params),
 
-
+    getRealtimeQuote: (params: EastmoneyQuery) => eastmoneyRealtimeQuoteGet('/api/v1/xnote/proxy/eastmoney/realtime', params),
     //TODO
     getTipList: (params:TipQuery) => xNoteGet('/api/v1/xnote/tip/list',params),
     updateTip: (data:any) => xNotePut('/api/v1/xnote/tip/update',data),
@@ -25,6 +25,10 @@ export default {
     addHold: (data:any) => xNotePost('/api/v1/xnote/hold/add',data),
     deleteHold: (data:any) => xNoteDelete('/api/v1/xnote/hold/delete',data),
 
+    addEventCronTask: (data:any) => xNotePost('/api/v1/xnote/event/cron/add',data),
+    deleteEventCronTask: (data:any) => xNoteDelete('/api/v1/xnote/event/cron/delete',data),
+    startEventCronTask: (data:any) => xNotePut('/api/v1/xnote/event/cron/start',data),
+    stopEventCronTask: (data:any) => xNotePut('/api/v1/xnote/event/cron/stop',data),
 
     getLimitList: (data:LocalQuery) => xNoteGet('/api/v1/xnote/local/limit/list',data),
     getBasisList: (data:LocalQuery) => xNoteGet('/api/v1/xnote/local/basis/list',data),
@@ -32,6 +36,8 @@ export default {
     addLimit: (data:any) => xNotePost('/api/v1/xnote/local/limit/add',data),
     addBasis: (data:any) => xNotePost('/api/v1/xnote/local/basis/add',data),
     addRatioUpDown: (data:any) => xNotePost('/api/v1/xnote/local/ratioupdown/add',data),
+
+    updateQuote: (data:UpdateQuoteData[]) => xQuantPost('/api/v1/xquant/update/quote', data),
 
 };
 

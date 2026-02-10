@@ -120,10 +120,12 @@ function confirmClick() {
         else {
           targetNumber = target.value;
         }
+
         tip.update(
           {
             active: active.value,
             target: targetNumber,
+            targetBase: targetBase.value,
             detail: detail.value,
             startTime: startTime!.value,
             type: type.value,
@@ -146,6 +148,7 @@ function confirmClick() {
           type: type.value,
           active: active.value,
           target: targetNumber,
+          targetBase: targetBase.value,
           detail: addTipDetail.value,
           startTime: startTime!.value,
         });
@@ -169,11 +172,12 @@ function confirmClick() {
 let tip:Tip;
 const active = ref(false);
 const target = ref(0);
+const targetBase = ref(0);
 const detail = ref("");
 const startTime = ref();
 const endTime = ref();
 const timeTipTarget = computed(()=>{
-  return dayjs(endTime.value).valueOf()
+  return dayjs.utc(endTime.value,"YYYY-MM-DD").valueOf()
 })
 const type = ref<TipType>(TipType.Undefine);
 const tipId = ref("");
@@ -184,21 +188,24 @@ const detailPeriod = ref("");
 const periodOptions = ref(["", "Day", "Week", "Month", "Hourly", "Quarter"]);
 
 const addTipDetailComputed = computed(() => {
-  let detail = ""
+  let detailStr = ""
   if(detailStartTime.value.length>0 && detailEndTime.value.length>0 && detailInfo.value.length>0 && detailPeriod.value.length>0){
-    detail = `[${detailStartTime.value}-${detailEndTime.value}] <${detailInfo.value}> (${detailPeriod.value})`;
-    return detail;
+    detailStr = `[${detailStartTime.value}-${detailEndTime.value}] <${detailInfo.value}> (${detailPeriod.value})`;
+    return detailStr;
   }
-  if(type.value == TipType.PriceDownTip || type.value == TipType.PriceUpTip) {
-    detail +=  "Target:" + target.value;
+  if(detail.value !== "") {
+    detailStr = detail.value
+  }
+  else if(type.value == TipType.PriceDownTip || type.value == TipType.PriceUpTip) {
+    detailStr +=  "Target:" + target.value;
   }
   else if(type.value == TipType.TurnTip || type.value == TipType.VolumeTip) {
-    detail += "Start Date:" + startTime.value +" Target:" + target.value
+    detailStr += "Start Date:" + startTime.value +" Target:" + target.value
   }
   else if(type.value == TipType.TimeTip) {
-    detail += "Start Date:" + startTime.value +" Target:" + endTime.value
+    detailStr += "Start Date:" + startTime.value +" Target:" + endTime.value
   }
-  return detail
+  return detailStr
 })
 const addTipDetail = ref("");
 watch(tipDrawerDisplay, (newValue) => {
@@ -210,8 +217,19 @@ watch(tipDrawerDisplay, (newValue) => {
     type.value = tip.type;
     active.value = tip.active.value;
     target.value = tip.target;
+    targetBase.value = tip.targetBase;
     detail.value = tip.detail;
     startTime.value = tip.startTime;
+    const regex = /\[(?<startTime>.+)\-(?<endTime>.+)\] \<(?<info>.+)\> \((?<period>.+)\)/g;
+    const res = regex.exec(detail.value);
+    detailStartTime.value = res?.groups?.startTime || "";
+    detailEndTime.value = res?.groups?.endTime || "";
+    detailInfo.value = res?.groups?.info || "";
+    detailPeriod.value = res?.groups?.period || "";
+    addTipDetail.value = ""
+    if(testMode) {
+      console.log(tip.detail, detailStartTime.value, detailEndTime.value, detailInfo.value, detailPeriod.value, res?.groups?.startTime)
+    }
     if(type.value == TipType.TimeTip) {
       endTime.value = dayjs(target.value).format("YYYY-MM-DD");
     }
@@ -228,8 +246,11 @@ watch(tipDrawerDisplay, (newValue) => {
 
 })
 
-watch(addTipDetailComputed,(newValue)=> {
+watch(addTipDetailComputed,(newValue, oldValue)=> {
   addTipDetail.value = newValue;
+  if(oldValue!=="" && newValue!==oldValue && oldValue === detail.value) {
+    detail.value = newValue;
+  }
 })
 
 
@@ -295,6 +316,12 @@ watch(addTipDetailComputed,(newValue)=> {
                 </div>
                 <div v-else class="value">
                   <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="timeTipTarget" disabled />
+                </div>
+              </div>
+              <div class="item">
+                <div class="lable">Target Base</div>
+                <div class="value">
+                  <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="targetBase" :minFractionDigits="2" :maxFractionDigits="5" />
                 </div>
               </div>
             </div>
@@ -366,6 +393,12 @@ watch(addTipDetailComputed,(newValue)=> {
                 </div>
                 <div v-else class="value">
                   <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="timeTipTarget" disabled />
+                </div>
+              </div>
+              <div class="item">
+                <div class="lable">Target Base</div>
+                <div class="value">
+                  <InputNumber inputClass="border-none! bg-inherit! m-0! b-0! h-full!" v-model="targetBase" :minFractionDigits="2" :maxFractionDigits="5" />
                 </div>
               </div>
               <div class="item">

@@ -2,8 +2,8 @@
 
 import AppMenu from '@/layouts/AppMenu.vue';
 import AppTopBar from './AppTopBar.vue';
-import { ref, computed, watch, onUnmounted } from 'vue';
-import { g_activeTableValue, g_indexTableName, g_tables } from "@/stores/globle";
+import { ref, computed, watch } from 'vue';
+import { g_activeTableValue, g_indexTableName } from "@/stores/globle";
 import { Table } from '@/components/table/table';
 import { useTablesStore } from '@/stores/table';
 import { RouterView } from 'vue-router';
@@ -16,6 +16,7 @@ import TabPanels from 'primevue/tabpanels';
 import TabPanel from 'primevue/tabpanel';
 import Message from 'primevue/message';
 import Tag from 'primevue/tag';
+
 
 
 
@@ -82,6 +83,7 @@ function isOutsideClicked(event:any) {
 
     return !(sidebarEl!.isSameNode(event.target) || sidebarEl!.contains(event.target) || topbarEl!.isSameNode(event.target) || topbarEl!.contains(event.target));
 }
+
 
 </script>
 

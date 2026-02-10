@@ -54,11 +54,12 @@ else {
   g_tradingMap.set(tableData.data.tradingKey, trading);
 
 }
-// let favor:Favor;
+
 const isInFavorMap = computed(() => g_favorMap.has(tableData.data.tradingKey));
 const isInHoldMap = computed(() => g_holdMap.has(tableData.data.tradingKey));
 
-// const tipMap = computed(() => trading.tipMap );
+const currentQuote = computed(() => trading.getWatchData())
+
 const tipFilters = ref();
 const clearTipFilters = () => {
     initTipFilters();
@@ -235,7 +236,9 @@ onUnmounted(() => {
   }
   clearInterval(chartUpdateintervalID);
   if (trading.tipMap.value.size == 0) {
-    trading.setIsWatch(false);
+    if(!g_favorMap.has(trading.tradingKey) && !g_holdMap.has(trading.tradingKey)) {
+      trading.setIsWatch(false);
+    }
   }
 })
 
@@ -291,9 +294,11 @@ function addTip() {
     type: TipType.Undefine,
     tradingDataId: trading.tradingData.id,
     tradingDataName: trading.tradingData.name,
+    tradingDataCode: trading.tradingData.code,
     detail: "",
     active: true,
     target: 0,
+    targetBase: 0,
   }, false);
   currentTipStore.setCurrent(tipDrawerName, currentTip);
   tipDrawerDisplay.value = true;
@@ -353,16 +358,16 @@ function holdButtonOnClock() {
 
       <div class="col-span-12">
         <div class="card p-[2rem]">
-          <div class="grid grid-cols-12 gap-1">
-            <div class="col-start-1 col-span-4 flex flex-row place-items-center">
-              <div class="text-2xl font-semibold mr-2">{{ data.title }}</div>
-              <div class="text-2xl font-semibold mr-4">({{tradingDataCode}})</div>
-              <Button class="mr-4" :icon="isInFavorMap ?'pi pi-star-fill' :'pi pi-star'" severity="warn" rounded raised variant="text" aria-label="Favor" @click="favorButtonOnClock" />
+          <div class="flex flex-row justify-between gap-1">
+            <div class="flex flex-row place-items-center gap-4">
+              <div class="text-2xl font-semibold">{{ `${data.title}（${tradingDataCode}）` }}</div>
+              <Button :icon="isInFavorMap ?'pi pi-star-fill' :'pi pi-star'" severity="warn" rounded raised variant="text" aria-label="Favor" @click="favorButtonOnClock" />
               <Button :icon="isInHoldMap ? 'pi pi-bookmark-fill' :'pi pi-bookmark'" severity="danger" rounded raised variant="text" aria-label="Favor" @click="holdButtonOnClock" />
+              <Button />
             </div>
-            <div class="col-start-12 place-self-end">
-              <Button severity="danger" icon="pi pi-times" @click="removeTab(g_activeTableValue)"></Button>
-            </div>
+
+            <Button severity="danger" icon="pi pi-times" @click="removeTab(g_activeTableValue)"></Button>
+
           </div>
         </div>
       </div>
@@ -372,6 +377,20 @@ function holdButtonOnClock() {
         <div class="card">
           <div class="card-header justify-between gap-4">
             <i class="pi pi-chart-line mr-2" style="font-size: 1.7rem;"></i>
+            <div class="flex flex-row gap-4 items-center center text-2xl">
+              <div class="flex flex-row gap-1 ">
+                <span class=" font-semibold">close:</span>
+                <span :style="currentQuote?.pct_chg>0?'color: var(--p-red-500);': 'color: var(--p-green-500);'">{{currentQuote?.close}}</span>
+              </div>
+              <div class="flex flex-row gap-1">
+                <span class=" font-semibold">ptc_chg:</span>
+                <span :style="currentQuote?.pct_chg>0?'color: var(--p-red-500);': 'color: var(--p-green-500);'">{{`${currentQuote?.pct_chg} %`}}</span>
+              </div>
+              <div class="flex flex-row gap-1">
+                <span class=" font-semibold">turn:</span>
+                <span style="color: var(--text-color-secondary)">{{currentQuote?.turn}}</span>
+              </div>
+            </div>
             <div class="flex flex-row gap-4 items-center">
               <div class="flex flex-row gap-4">
                 <Button severity="primary" icon="pi pi-plus-circle" @click="tradingViewQuoteExpand" class="col-start-6 col-span-1"/>
@@ -441,17 +460,28 @@ function holdButtonOnClock() {
               </template>
             </Column>
             <Column field="target_str" header="Target" column-key="tipId"/>
-            <Column field="detail" header="Detail" column-key="tipId">
+            <Column field="detail" header="Detail" column-key="tipId" class="max-w-[12rem]! truncate!">
               <template #body="{ data }">
                 <div v-tooltip.bottom="{
                   value: data.detail,
                   showDelay: 1000,
                   hideDelay: 600,
                 }">
-                  <span class="truncate">{{ data.detail }}</span>
+                  <span>{{ data.detail }}</span>
                 </div>
               </template>
             </Column>
+            <Column field="targetMata.calc" header="Calc" sortable column-key="tipId">
+              <template #body="slotProps">
+                {{ slotProps.data.targetMata.calc.toFixed(2) }}
+              </template>
+            </Column>
+            <Column field="targetMata.remain" header="Remain" sortable column-key="tipId">
+              <template #body="slotProps">
+                {{ slotProps.data.targetMata.remain.toFixed(2) }}
+              </template>
+            </Column>
+
             <Column header="Operations" column-key="tipId">
               <template #body="{ data }">
                 <ConfirmPopup group="tip-table"></ConfirmPopup>

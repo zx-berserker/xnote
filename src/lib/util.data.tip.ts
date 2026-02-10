@@ -4,6 +4,7 @@ import { ConditionVariable } from "./util.lib";
 import api, { getDBApiResData } from "@/api/http.api"
 import { testMode } from "@/stores/config";
 import { getTradingKey } from "./util.lib";
+import { g_isUseInternet } from "@/stores/globle";
 
 export const g_tipAlertRefresh = ref(0);
 export const g_tipCount = computed(() => g_tipMap.size);
@@ -74,8 +75,13 @@ tipAlertFunction[TipType.VolumeTip] = (obj:Tip, realtimeData:any):boolean =>{
     if(obj.type != TipType.VolumeTip) {
       return false;
     }
-    const now = obj.targetBase + realtimeData.volume;
-    if(now > obj.target) {
+    let now = obj.targetCurrent
+    if(g_isUseInternet.value) {
+      now += realtimeData.volume;
+    }
+
+    obj.targetMata.remain = obj.target - now;
+    if(now >= obj.target) {
       return true;
     }
 
@@ -85,8 +91,12 @@ tipAlertFunction[TipType.TurnTip] = (obj:Tip, realtimeData:any):boolean =>{
     if(obj.type != TipType.TurnTip) {
       return false;
     }
-    const now = obj.targetBase + realtimeData.turn;
-    if(now > obj.target) {
+    let now = obj.targetCurrent
+    if(g_isUseInternet.value) {
+      now +=  realtimeData.turn;
+    }
+    obj.targetMata.remain = obj.target - now;
+    if(now >= obj.target) {
       return true;
     }
 
@@ -96,10 +106,10 @@ tipAlertFunction[TipType.TimeTip] = (obj:Tip, realtimeData:any):boolean =>{
     if(obj.type != TipType.TimeTip) {
       return false;
     }
-    const now = dayjs(realtimeData.time).valueOf();
+    const now = dayjs.utc(realtimeData.time,"YYYY-MM-DD").valueOf();
     obj.targetMata.remain = obj.target - now;
     obj.targetMata.calc = Math.ceil((obj.target - now) / 86400000);
-    if (now > obj.target) {
+    if (now >= obj.target) {
       return true;
     }
     return false;
@@ -115,7 +125,8 @@ export interface ITip {
   detail?: string,
   active?: boolean,
   startTime?:string,
-  target?: number,
+  target?: number|string,
+  targetBase?: number,
 };
 
 export class Tip {
@@ -131,11 +142,13 @@ export class Tip {
   startTime: string;
   isStored = false;
   target: number;
+  targetBase: number;
+  targetCurrent: number = 0;
   initCondition = new ConditionVariable();
   isAlert = ref(false)
   isAlertingProcess = false;
   dateNow;
-  targetBase = 0;
+
   target_str:string = "";
   targetMata = reactive({
     remain: 0,
@@ -153,10 +166,11 @@ export class Tip {
     this.active.value = tip.active!
     this.startTime = tip.startTime!;
     this.isStored = isStored!;
-    this.target = tip.target!;
+    this.target = Number(tip.target!);
+    this.targetBase = tip.targetBase!;
     this.dateNow = dayjs().format("YYYY-MM-DD");
     if (tip.type == TipType.TimeTip) {
-      this.target_str = dayjs(this.target).format('YYYY-MM-DD');
+      this.target_str = dayjs.utc(this.target).format('YYYY-MM-DD');
     }
     else {
       this.target_str = String(this.target);
@@ -187,16 +201,17 @@ export class Tip {
     });
     apiData.then((res:any) => {
       const quoteData:any[]= getDBApiResData(res);
+      this.targetCurrent = this.targetBase;
       for(const data of quoteData) {
         if(this.type == TipType.VolumeTip){
-          this.targetBase += data.volume;
+          this.targetCurrent += data.volume;
         }
         else if (this.type == TipType.TurnTip) {
-          this.targetBase += data.turn;
+          this.targetCurrent += data.turn;
         }
       }
-      this.targetMata.remain = this.target - this.targetBase;
-      this.targetMata.calc = Math.trunc((this.target - this.targetBase)/(this.targetBase / quoteData.length));
+      this.targetMata.remain = this.target - this.targetCurrent;
+      this.targetMata.calc = Math.trunc((this.target - this.targetCurrent)/(this.targetCurrent / quoteData.length));
       this.initCondition.set();
     }).catch(err => {
       console.log("Tip.init() api error: " + err);
@@ -217,35 +232,36 @@ export class Tip {
           console.log("Tip store() for  key:" + key);
 
         }
-        if( key == "active") {
-          this.active.value = tipParam[key]!;
-        }
-        else if ( key == "detail" ) {
-          this.detail = tipParam[key]!;
-        }
-        else if ( key == "target" ) {
-          this.target = tipParam[key]!;
-          if (this.type == TipType.TimeTip) {
-            this.target_str = dayjs(this.target).format('YYYY-MM-DD');
-          }
-          else {
-            this.target_str = String(this.target);
-          }
-        }
-        else if ( key == "startTime" ) {
-          this.startTime = tipParam[key]!;
-        }
-        else if ( key == "type" ) {
-          this.type = tipParam[key]!;
-        }
-        if(testMode) {
-          console.log("Tip update() for key:" + key);
-
+        switch(key) {
+          case "active":
+            this.active.value = tipParam[key]!;
+            break;
+          case "detail":
+            this.detail = tipParam[key]!;
+            break;
+          case "target":
+            this.target = Number(tipParam[key]!);
+            if (this.type == TipType.TimeTip) {
+              this.target_str = dayjs.utc(this.target).format('YYYY-MM-DD');
+            }
+            else {
+              this.target_str = String(this.target);
+            }
+            break;
+          case "targetBase":
+            this.targetBase = tipParam[key]!;
+            break;
+          case "startTime":
+            this.startTime = tipParam[key]!;
+            break;
+          case "type":
+            this.type = tipParam[key]!;
+            break;
+          case "":
+            break;
         }
       }
 
-      // TODO apiRet OK => init()
-      this.init();
       // TODO DataBase API
       const apiRet = api.addTip(
         {
@@ -257,26 +273,26 @@ export class Tip {
           detail: this.detail,
           active: this.active.value,
           startTime: this.startTime,
-          target: this.target,
+          target: String(this.target),
+          targetBase: this.targetBase,
           userId: userId
         }
       );
       apiRet.then((res) => {
         // TODO
-
-
+        // TODO apiRet OK => init()
+        this.init();
+        g_tipMap.set(this.tipId, this);
+        this.isStored = true;
       }).catch(err => {
         console.log("Tip.store() api error: " + err);
       });
-
-      this.isStored = true;
-      g_tipMap.set(this.tipId, this);
       g_tipAlertRefresh.value ++;
     }
 
   }
 
-  update(tipParam:ITip) {
+  update(tipParam:ITip, userId=1) {
     if(testMode) {
       console.log("Tip update()");
       console.log(tipParam);
@@ -285,7 +301,6 @@ export class Tip {
     for(const key in tipParam) {
       if(testMode) {
         console.log("Tip update() for start key:" + key);
-
       }
       switch(key) {
         case "active":
@@ -297,10 +312,13 @@ export class Tip {
         case "detail":
           this.detail = tipParam[key]!;
           break;
+        case "targetBase":
+          this.targetBase = tipParam[key]!;
+          break;
         case "target":
-          this.target = tipParam[key]!;
+          this.target = Number(tipParam[key]!);
           if (this.type == TipType.TimeTip) {
-            this.target_str = dayjs(this.target).format('YYYY-MM-DD');
+            this.target_str = dayjs.utc(this.target).format('YYYY-MM-DD');
           }
           else {
             this.target_str = String(this.target);
@@ -332,11 +350,15 @@ export class Tip {
         detail: this.detail,
         active: this.active.value,
         startTime: this.startTime,
-        target: this.target,
+        target: String(this.target),
+        targetBase: this.targetBase,
+        userId: userId,
       }
     );
     apiRet.then((res) => {
-        // TODO
+      //TODO
+
+      this.init();
 
     }).catch(err => {
         console.log("Tip.store() api error: " + err);
@@ -362,11 +384,13 @@ export class Tip {
     apiRet.then((res) => {
         // TODO
 
+      g_tipMap.delete(this.tipId);
+
     }).catch(err => {
         console.log("Tip.store() api error: " + err);
     });
 
-    g_tipMap.delete(this.tipId);
+
 
   }
 

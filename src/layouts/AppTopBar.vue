@@ -169,7 +169,7 @@ function useInternetOnClick() {
           <template #header>
             <InputGroup style="width: 100%;">
               <InputGroupAddon>
-                <InputIcon class="pi pi-search" />
+                <i class="pi pi-search"></i>
               </InputGroupAddon>
               <InputText v-model="searchString" type="text" size="large" placeholder="Search" fluid @keyup.enter="searchOnEnter"/>
               <InputGroupAddon>

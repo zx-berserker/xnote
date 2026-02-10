@@ -118,6 +118,7 @@ export class Trading {
     return count;
   });
   isTipWatch = computed(() =>this.tipCount.value > 0);
+  watchInvalid = false
 
   constructor(tradingKey:string, tradingData?:TradingData) {
     this.initCondition = new ConditionVariable();
@@ -225,21 +226,31 @@ export class Trading {
       this.isWatchDoing = true;
       await this.initCondition.wait();
       const code = this.tradingData.code;
+      const invalid = this.watchInvalid;
       const exchange = this.tradingData.exchange;
-      const apiData = api.getRealtimeQuote({code, exchange});
+      const apiData = api.getRealtimeQuote({code, exchange, invalid});
       apiData.then((res:any) => {
-        this.watchData.value = res.data || this.quoteSeries[QuoteType.Daily].at(-1);
+        this.watchData.value = res.data || this.watchData.value || this.quoteSeries[QuoteType.Daily].at(-1);
         for(const tip of this.tipMap.value.values()){
           tip.alert(res.data);
         }
         this.isWatchDoing = false;
+        const date = new Date();
+        const hour = date.getHours();
+        const min = date.getMinutes();
+        if((hour>11 && hour <13) || (hour==11 && min >35) ||  (hour == 16 && min > 20) || hour > 16) {
+          this.watchInvalid = true;
+        }
+        else {
+          this.watchInvalid = false;
+        }
       }).catch(err => {
 
         if(g_isUseInternet.value){
           console.log("Trading.watch() api error:" + err);
         }
         else {
-          this.watchData.value = this.quoteSeries[QuoteType.Daily].at(-1);
+          this.watchData.value = this.watchData.value || this.quoteSeries[QuoteType.Daily].at(-1);
           for(const tip of this.tipMap.value.values()){
             tip.alert(this.watchData.value);
           }

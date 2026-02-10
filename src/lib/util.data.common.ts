@@ -55,6 +55,7 @@ async function tradingMapInit() {
     else {
       getTradingData((data:TradingData)=>{
         const trading = new Trading(tradingKey, data);
+        trading.setIsWatch(true)
         g_tradingMap.set(tradingKey,trading);
         loopCondition.set()
       },item.tradingDataId);

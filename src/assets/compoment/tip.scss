@@ -84,7 +84,7 @@
       // border-color: var(--p-message-#{$type}-color);
 
       .tag {
-        $tag-type: if(#{$type} == error, danger , #{$type});
+        $tag-type: #{$type} == error var(danger , #{$type});
         background: var(--p-tag-#{$tag-type}-background);
         color: var(--p-tag-#{$tag-type}-color);
         display: inline-flex;

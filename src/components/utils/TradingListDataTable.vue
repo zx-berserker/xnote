@@ -8,6 +8,7 @@ import TipControlButton from './TipControlButton.vue';
 import TipTag from '@/components/utils/TipTag.vue';
 import { FilterMatchMode, FilterOperator } from '@primevue/core/api';
 import { addTradingTable } from '@/components/table/table';
+import { testMode } from '@/stores/config';
 
 interface IPropsData {
   height: string;
@@ -68,7 +69,7 @@ const initTipFilters= () => {
 const isDataReady = computed<boolean>(()=>{
   if(tradingList.value.length !== undefined && tradingList.value.length >= 0){
     for(const trading of tradingList.value){
-      if(trading && trading.watchData.value && trading.watchData.value.pct_chg !== undefined &&
+      if(trading && trading.watchData.value !== undefined && trading.watchData.value.pct_chg !== undefined &&
       trading.tipAlert.value !== undefined && trading.tipCount.value !== undefined){
         continue;
       }
@@ -203,6 +204,7 @@ onBeforeMount(()=>{
         <span :style="slotProps.data.watchData.value.pct_chg>0?'color: var(--p-red-500);': 'color: var(--p-green-500);'">{{slotProps.data.watchData.value.close}}</span>
       </template>
     </Column>
+    <Column field="watchData.value.turn" header="Turn" style="min-width: 8rem;" ></Column>
     <Column field="watchData.value.open" header="Open" style="min-width: 8rem;" ></Column>
     <Column field="watchData.value.high" header="High" style="min-width: 8rem;" >
       <template #body="slotProps">

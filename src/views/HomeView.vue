@@ -75,7 +75,7 @@ async function setOptions() {
     ]
   };
 
-  const ratioUpDownLabels =["上证","深证","创业","科创","科创50","沪深300","中证A50","中证1000","涨幅±3"];
+  const ratioUpDownLabels =["上证","沪深300","深证","中证A50","创业","科创","中证1000","科创50","涨幅±3"];
   const colors = ["--p-emerald-500","--p-lime-500","--p-red-500","--p-yellow-500","--p-teal-500","--p-sky-500","--p-indigo-500","--p-slate-500","--p-fuchsia-500"]
   const ratioUpDownDatasets = [];
   for( const index in ratioUpDownLabels) {
@@ -201,6 +201,12 @@ function drawerButtonOnClick(type:TypeString<'limit'|'basis'|'ratioUpDown'>) {
           <div class="card-body">
             <Chart class="h-[45rem]" type="line" :data="chartRatioUpDownData" :options="lineOptions" ></Chart>
           </div>
+        </div>
+      </div>
+
+      <div class="col-span-12">
+        <div class="card p-[1rem] overflow-hidden h-[100vh]">
+          <iframe src="https://quote.eastmoney.com/stockhotmap/" style="width: 100%; height: 100%; border: none;"></iframe>
         </div>
       </div>
 

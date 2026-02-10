@@ -42,6 +42,16 @@ export const menus = [
                 to: "/ai/fastnews",
                 icon: "fa-light fa-newspaper",
             },
+            {
+                name: "AIQwen",
+                to: "/ai/qwen",
+                icon: "fa-brands fa-openai",
+            },
+            {
+                name: "AIDeepseek",
+                to: "/ai/deepseek",
+                icon: "fa-brands fa-openai",
+            },
         ]
 
     },

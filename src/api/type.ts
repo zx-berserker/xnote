@@ -1,3 +1,5 @@
+import type { TypeString } from '@/lib/util.lib';
+
 export interface ProductQuery {
     id?: number;
     code?: string;
@@ -8,6 +10,7 @@ export interface ProductQuery {
 export interface EastmoneyQuery {
     code?: string;
     exchange?: string;
+    invalid?: boolean;
 }
 
 export interface TipQuery {
@@ -30,3 +33,11 @@ export interface LocalQuery {
   limit?: number;
 }
 
+export type UpdateQuotePeriodType = TypeString<'DAILY' | 'HOURLY' | 'WEEKLY' | 'MONTHLY'> | undefined;
+
+export interface UpdateQuoteData {
+  startTime?: string,
+  endTime?: string,
+  limit?: number,
+  period?: UpdateQuotePeriodType,
+}
